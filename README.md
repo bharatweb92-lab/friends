@@ -101,7 +101,14 @@ progression), `SaveManager` (persistence), `AudioManager`, `SettingsManager`,
 ## 4. Build the APK
 
 See **[documentation/BUILD.md](documentation/BUILD.md)** for the full procedure.
-Quick start:
+On a machine with Godot 4.3 + JDK + Android SDK, the fastest path is one command:
+
+```
+./build_apk.sh            # release APK -> builds/chain_brothers_3d.apk
+./build_apk.sh --debug    # debug APK
+```
+
+Manual quick start:
 
 1. Install Godot 4.3 and the Android SDK/build-tools.
 2. Open the project in Godot 4.3 (it will import on first open).

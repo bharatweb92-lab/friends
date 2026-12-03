@@ -14,7 +14,29 @@ renderer.
 | Java | JDK 17 | Required by the Android build tools |
 | Keystore | any | Debug keystore is fine for testing |
 
-## Steps
+## One-command build
+
+If your machine has Godot 4.3, a JDK, and the Android SDK, build the APK with:
+
+```
+./build_apk.sh            # release APK -> builds/chain_brothers_3d.apk
+./build_apk.sh --debug    # debug APK
+```
+
+The script verifies the toolchain, runs a real headless project import, runs a
+real Godot Android export, and checks the resulting APK. Set `GODOT=/path/to/godot`
+and `ANDROID_HOME=/path/to/sdk` if they are not on the default search path.
+
+> **Note on the development sandbox:** this project was developed in an
+> environment **without** Godot, a JDK, or the Android SDK, and with network
+> access restricted to `github.com`, `codeload.github.com`, `npmjs.org` and
+> `pypi.org`. The Android SDK/build-tools/NDK are served from `dl.google.com`
+> and the Godot engine binary from GitHub release assets — both unreachable
+> there — so **the APK could not be compiled in that sandbox**. The script and
+> steps below are the reproducible path to produce it on a properly equipped
+> machine.
+
+## Manual steps
 
 1. **Open the project.** Launch Godot 4.3 and import
    `project.godot` from the project root. The editor will run an initial import
