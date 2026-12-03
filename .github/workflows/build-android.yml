@@ -190,10 +190,11 @@ jobs:
           APK="builds/chain_brothers_3d.apk"
           ls -la "$APK"
           # Sanity: must be a valid zip/APK with the engine AND game resources.
-          # classes.dex + manifest come from the Android template; the .pck holds
-          # project.godot + all res:// resources, and libgodot.so is the native
-          # engine. Missing any of these means the APK launches but cannot load
-          # the project (-> "no main scene defined" / "Unable to setup engine").
+          # Godot 4.3 Android exports resources UNPACKED under assets/ (not in a
+          # .pck): project.binary holds project settings, the exported main scene
+          # and compiled .gdc scripts live under assets/, and libgodot_android.so
+          # is the native engine. Missing any means the APK launches but cannot
+          # load the project (-> "no main scene defined" / "Unable to setup").
           python3 - <<'PY'
           import zipfile, sys
           path = "builds/chain_brothers_3d.apk"
@@ -203,11 +204,12 @@ jobs:
               print(f"APK is a valid zip with {len(names)} entries.")
               assert "classes.dex" in names, "classes.dex missing"
               assert "AndroidManifest.xml" in names, "AndroidManifest.xml missing"
-              pcks = [n for n in names if n.endswith(".pck")]
-              assert pcks, "no .pck (game resources) found in APK"
-              assert any("libgodot.so" in n for n in names), "libgodot.so (native engine) missing"
-              print(f"APK OK: classes.dex, AndroidManifest.xml, {len(pcks)} .pck, libgodot.so present.")
-              print("Pck entries:", pcks)
+              assert any(n.endswith("project.binary") or n.endswith("project.godot") for n in names), \
+                  "project settings (project.binary/project.godot) not packaged"
+              assert any("libgodot_android.so" in n for n in names), \
+                  "libgodot_android.so (native engine) missing"
+              assert any(n.endswith(".gdc") for n in names), "compiled scripts (.gdc) not packaged"
+              print("APK OK: classes.dex, AndroidManifest.xml, project.binary, libgodot_android.so, .gdc scripts present.")
           except Exception as e:
               print(f"::error::APK verification failed: {e}")
               sys.exit(1)

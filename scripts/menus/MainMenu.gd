@@ -8,8 +8,9 @@ func _ready() -> void:
 	SettingsManager.restore(SaveManager.get_section("settings"))
 	LevelManager.set_player_name(LevelManager.get_player_name())
 	UIManager.show_screen("main_menu")
-	# Diagnostics overlay off by default; toggle with F1 for local testing.
-	process_input = true
+	# Note: Godot 4 removed the `process_input` property (Godot 3 API).
+	# Input is handled via _unhandled_input() below, which Godot calls
+	# automatically for unhandled events while the node is in the tree.
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause_game"):
