@@ -52,15 +52,19 @@ jobs:
       # ---------------------------------------------------------------
       # 3. Android SDK: NDK 23.2.8568313 + build-tools 34.0.0 + platform 34
       #    (versions required by Godot 4.3's export template, see
-      #     platform/android/java/app/config.gradle and detect.py)
+      #     platform/android/java/app/config.gradle and detect.py).
+      #    android-actions/setup-android@v3 installs components via the
+      #    `packages` input (sdkmanager package specs) and accepts licenses.
       # ---------------------------------------------------------------
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
-          ndk: "23.2.8568313"
-          build-tools: "34.0.0"
-          platforms: "android-34"
-          platform-tools: true
+          packages: |
+            platform-tools
+            platforms;android-34
+            build-tools;34.0.0
+            ndk;23.2.8568313
+          accept-android-sdk-licenses: true
 
       # ---------------------------------------------------------------
       # 4. Download the Godot 4.3 Linux editor binary
