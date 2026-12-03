@@ -189,7 +189,11 @@ jobs:
         run: |
           APK="builds/chain_brothers_3d.apk"
           ls -la "$APK"
-          # Sanity: must be a valid zip/APK.
+          # Sanity: must be a valid zip/APK with the engine AND game resources.
+          # classes.dex + manifest come from the Android template; the .pck holds
+          # project.godot + all res:// resources, and libgodot.so is the native
+          # engine. Missing any of these means the APK launches but cannot load
+          # the project (-> "no main scene defined" / "Unable to setup engine").
           python3 - <<'PY'
           import zipfile, sys
           path = "builds/chain_brothers_3d.apk"
@@ -199,7 +203,11 @@ jobs:
               print(f"APK is a valid zip with {len(names)} entries.")
               assert "classes.dex" in names, "classes.dex missing"
               assert "AndroidManifest.xml" in names, "AndroidManifest.xml missing"
-              print("APK contains classes.dex and AndroidManifest.xml: OK")
+              pcks = [n for n in names if n.endswith(".pck")]
+              assert pcks, "no .pck (game resources) found in APK"
+              assert any("libgodot.so" in n for n in names), "libgodot.so (native engine) missing"
+              print(f"APK OK: classes.dex, AndroidManifest.xml, {len(pcks)} .pck, libgodot.so present.")
+              print("Pck entries:", pcks)
           except Exception as e:
               print(f"::error::APK verification failed: {e}")
               sys.exit(1)
@@ -223,22 +231,87 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      # Diagnostic: on failure, push captured logs to a non-triggering 'diag'
-      # branch so they can be inspected (the trigger only matches main /
-      # arena/*, so pushing to diag does not loop). Must run last so it sees
-      # failures from the import/export steps above.
-      - name: Push diagnostic log on failure
-        if: failure()
+      # Diagnostic: ALWAYS run. Dumps the full APK entry list + .pck resource
+      # listing + error logs (if any) to a report, then pushes it to the
+      # non-triggering 'diag' branch (trigger only matches main / arena/*, so
+      # pushing to diag does not loop). This lets us verify what is actually
+      # packaged inside the APK (resources.pck / project.godot / libgodot.so)
+      # regardless of whether the build succeeded.
+      - name: Inspect APK and push report
         run: |
-          if [ -f import_error.log ] || [ -f export_error.log ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git checkout -b diag
-            [ -f import_error.log ] && git add import_error.log
-            [ -f export_error.log ] && git add export_error.log
-            git commit -q -m "diag: godot build error log"
-            git push -f origin diag
-            echo "Diagnostic log(s) pushed to diag branch."
+          set +e
+          REPORT=/tmp/apk_inspect.txt
+          : > "$REPORT"
+          APK="builds/chain_brothers_3d.apk"
+          if [ -f "$APK" ]; then
+            echo "=== APK entry list ===" >> "$REPORT"
+            python3 - "$APK" >> "$REPORT" 2>&1 <<'PY'
+import sys, zipfile
+path = sys.argv[1]
+z = zipfile.ZipFile(path)
+names = z.namelist()
+print(f"total entries: {len(names)}")
+for n in sorted(names):
+    info = z.getinfo(n)
+    print(f"  {n}  ({info.file_size} bytes)")
+PY
+            # Extract and list the .pck contents (project.godot, .tscn, .gd, etc.)
+            echo "" >> "$REPORT"
+            echo "=== .pck resource listing ===" >> "$REPORT"
+            python3 - "$APK" >> "$REPORT" 2>&1 <<'PY'
+import sys, zipfile
+path = sys.argv[1]
+z = zipfile.ZipFile(path)
+pck_names = [n for n in z.namelist() if n.endswith(".pck")]
+if not pck_names:
+    print("NO .pck found in APK -- game resources are NOT packaged!")
+    sys.exit(0)
+for p in pck_names:
+    print(f"\n--- pck: {p} ---")
+    data = z.read(p)
+    # Godot .pck v1 header: 4-byte magic 'PKG1', 4-byte big-endian file count,
+    # then per-file: 4-byte name len, name bytes, 4-byte big-endian offset,
+    # 4-byte big-endian size.
+    try:
+        if data[:4] != b'PKG1':
+            print(f"  (pck magic not PKG1: {data[:4]!r}) -- cannot parse")
+            continue
+        count = int.from_bytes(data[4:8], 'big')
+        print(f"  pck entries: {count}")
+        pos = 8
+        for i in range(count):
+            nl = int.from_bytes(data[pos:pos+4], 'big'); pos += 4
+            name = data[pos:pos+nl].decode('utf-8', 'replace'); pos += nl
+            off = int.from_bytes(data[pos:pos+4], 'big'); pos += 4
+            sz = int.from_bytes(data[pos:pos+4], 'big'); pos += 4
+            print(f"    {name}  ({sz} bytes)")
+    except Exception as e:
+        print(f"  (pck parse error: {e})")
+PY
           else
-            echo "No diagnostic log found."
+            echo "APK not found at $APK" >> "$REPORT"
           fi
+          echo "" >> "$REPORT"
+          echo "=== import_error.log ===" >> "$REPORT"
+          cat import_error.log 2>/dev/null >> "$REPORT" || echo "(none)" >> "$REPORT"
+          echo "" >> "$REPORT"
+          echo "=== export_error.log ===" >> "$REPORT"
+          cat export_error.log 2>/dev/null >> "$REPORT" || echo "(none)" >> "$REPORT"
+          echo "" >> "$REPORT"
+          echo "=== import.log tail ===" >> "$REPORT"
+          tail -40 /tmp/import.log 2>/dev/null >> "$REPORT" || echo "(none)" >> "$REPORT"
+          echo "" >> "$REPORT"
+          echo "=== export.log tail ===" >> "$REPORT"
+          tail -60 /tmp/export.log 2>/dev/null >> "$REPORT" || echo "(none)" >> "$REPORT"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b diag 2>/dev/null
+          cp "$REPORT" apk_inspect.txt
+          git add apk_inspect.txt
+          [ -f import_error.log ] && git add import_error.log
+          [ -f export_error.log ] && git add export_error.log
+          git commit -q -m "diag: APK inspection report" || true
+          git push -f origin diag
+          echo "Diagnostic report pushed to diag branch."
+          cat "$REPORT"
