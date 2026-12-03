@@ -135,7 +135,7 @@ func broadcast_beacon() -> void:
 	if udp == null or not is_host:
 		return
 	var msg := BEACON_PREFIX + "|" + _room["name"] + "|" + _my_name + "|" + GAME_VERSION + "|" + str(_room["port"])
-	udp.put_packet_to("255.255.255.255:%d" % DISCOVERY_PORT, msg.to_bytes())
+	udp.put_packet_to("255.255.255.255:%d" % DISCOVERY_PORT, msg.to_utf8_buffer())
 
 ## Start/stop the periodic host beacon (host only).
 var _beacon_timer: float = 0.0
@@ -172,14 +172,14 @@ func _merge_discovery(entry: Dictionary) -> void:
 func ping_host(address: String, port: int = DISCOVERY_PORT) -> void:
 	if udp == null:
 		return
-	udp.put_packet_to("%s:%d" % [address, port], "CB3D-PING".to_bytes())
+	udp.put_packet_to("%s:%d" % [address, port], "CB3D-PING".to_utf8_buffer())
 
 ## Host responds to discovery pings with a pong carrying its name.
 func _on_discovery_packet(data: PackedByteArray, sender: String) -> void:
 	var text := data.get_string_from_utf8()
 	if text == "CB3D-PING":
 		var msg := "CB3D-PONG|" + _room["name"] + "|" + _my_name + "|" + GAME_VERSION + "|" + str(_room["port"])
-		udp.put_packet_to("%s:%d" % [sender, DISCOVERY_PORT], msg.to_bytes())
+		udp.put_packet_to("%s:%d" % [sender, DISCOVERY_PORT], msg.to_utf8_buffer())
 	elif text.begins_with(BEACON_PREFIX):
 		var parts := text.split("|")
 		if parts.size() >= 5:

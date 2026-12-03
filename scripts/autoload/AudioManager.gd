@@ -156,7 +156,7 @@ func _make_sfx_stream(name: String) -> AudioStreamWAV:
 	var cfg: Array = SFX_PRESETS.get(name)
 	if cfg == null:
 		return null
-	var dur := cfg[3] + cfg[4] + cfg[6]
+	var dur: float = cfg[3] + cfg[4] + cfg[6]
 	var samples := _synth_samples(cfg[1], dur, cfg[2], cfg[0], cfg[3], cfg[4], cfg[5], cfg[6])
 	return _wav_from_samples(samples, SAMPLE_RATE, false)
 

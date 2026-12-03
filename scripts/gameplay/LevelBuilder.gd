@@ -53,9 +53,7 @@ func _build_environment(root: Node3D) -> void:
 	# WorldEnvironment (Environment.ambient_light_*), set above.
 	var dir := DirectionalLight3D.new()
 	dir.light_energy = 0.9
-	dir.transform = Transform3D.IDENTITY
-	dir.transform.rotation_x = deg_to_rad(-50.0)
-	dir.transform.rotation_y = deg_to_rad(30.0)
+	dir.rotation = Vector3(deg_to_rad(-50.0), deg_to_rad(30.0), 0.0)
 	root.add_child(dir)
 	# Camera (set as current).
 	var cam := Camera3D.new()
@@ -112,13 +110,13 @@ func _build_obstacles(root: Node3D) -> void:
 				_switch_system.register_gate(gate)
 				group_counter += 1
 			"moving_platform_h":
-				_make_moving(root, pos, MovingPlatform.Mode.HORIZONTAL, params, Vector3.AXIS_X)
+				_make_moving(root, pos, MovingPlatform.Mode.HORIZONTAL, params, Vector3(1.0, 0.0, 0.0))
 			"moving_platform_v":
 				_make_moving(root, pos, MovingPlatform.Mode.VERTICAL, params, Vector3.UP)
 			"sliding_platform":
-				_make_moving(root, pos, MovingPlatform.Mode.SLIDE, params, Vector3.AXIS_X)
+				_make_moving(root, pos, MovingPlatform.Mode.SLIDE, params, Vector3(1.0, 0.0, 0.0))
 			"magnet_platform":
-				_make_moving(root, pos, MovingPlatform.Mode.MAGNET, params, Vector3.AXIS_Z)
+				_make_moving(root, pos, MovingPlatform.Mode.MAGNET, params, Vector3(0.0, 0.0, 1.0))
 			"elevator":
 				var elev := Elevator.new()
 				elev.position = pos
