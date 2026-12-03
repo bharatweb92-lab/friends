@@ -1,0 +1,15 @@
+# Godot
+.godot/
+*.tmp
+
+# Android build output
+builds/*.apk
+builds/*.aab
+builds/*.pck
+
+# Imported/generated editor cache
+.import/
+
+# Python tooling caches
+__pycache__/
+*.pyc

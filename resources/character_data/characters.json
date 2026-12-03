@@ -1,0 +1,10 @@
+[
+  {"id": 0, "name": "Explorer", "body_color": [0.30, 0.60, 0.95], "cloth_color": [0.20, 0.35, 0.60], "head": "cap", "backpack": "none", "chain": "silver"},
+  {"id": 1, "name": "Adventurer", "body_color": [0.95, 0.60, 0.25], "cloth_color": [0.55, 0.35, 0.15], "head": "hat", "backpack": "canteen", "chain": "brass"},
+  {"id": 2, "name": "Robot", "body_color": [0.55, 0.58, 0.62], "cloth_color": [0.30, 0.32, 0.36], "head": "visor", "backpack": "battery", "chain": "steel"},
+  {"id": 3, "name": "Ninja", "body_color": [0.18, 0.18, 0.22], "cloth_color": [0.75, 0.20, 0.20], "head": "headband", "backpack": "scroll", "chain": "dark"},
+  {"id": 4, "name": "Astronaut", "body_color": [0.90, 0.90, 0.92], "cloth_color": [0.40, 0.45, 0.55], "head": "helmet", "backpack": "jetpack", "chain": "silver"},
+  {"id": 5, "name": "Snow Explorer", "body_color": [0.70, 0.85, 0.95], "cloth_color": [0.30, 0.55, 0.70], "head": "earmuffs", "backpack": "skis", "chain": "ice"},
+  {"id": 6, "name": "Factory Engineer", "body_color": [0.95, 0.75, 0.30], "cloth_color": [0.45, 0.35, 0.20], "head": "goggles", "backpack": "toolbox", "chain": "rusty"},
+  {"id": 7, "name": "Cosmic Guardian", "body_color": [0.65, 0.45, 0.95], "cloth_color": [0.25, 0.20, 0.55], "head": "halo", "backpack": "cape", "chain": "cosmic"}
+]
