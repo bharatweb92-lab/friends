@@ -9,12 +9,31 @@ renderer.
 | Tool | Minimum version | Notes |
 |------|-----------------|-------|
 | Godot | 4.3 stable | Editor (to export) or the runtime templates |
-| Android SDK | platform-tools + build-tools | Set `ANDROID_HOME` / SDK path in Godot |
-| Android NDK | r25+ (as required by Godot 4.3) | Provided via Godot's export; installed with the SDK |
+| Android SDK | platform-tools + build-tools 34.0.0 | Set `ANDROID_HOME` / SDK path in Godot |
+| Android NDK | **23.2.8568313** (exact version Godot 4.3 requires) | Installed with the SDK; Godot looks for it at `$ANDROID_SDK_ROOT/ndk/23.2.8568313` |
 | Java | JDK 17 | Required by the Android build tools |
-| Keystore | any | Debug keystore is fine for testing |
+| Keystore | any | Debug keystore is auto-generated for debug builds |
 
-## One-command build
+## Build on GitHub (recommended)
+
+The development sandbox cannot run Godot or the Android toolchain, so the
+easiest way to produce the APK is **GitHub Actions**. The workflow
+`.github/workflows/build-android.yml` provisions JDK 17, the Android SDK
+(NDK `23.2.8568313`, build-tools `34.0.0`, platform 34), downloads the Godot
+4.3 Linux editor and Android export templates, configures Godot's editor
+settings, imports the project, and exports a signed **debug** APK.
+
+**Trigger it:**
+
+1. Push this branch (the workflow also runs on pushes to `main` / `arena/*`).
+2. Or run it manually: **Actions → "Build Android APK" → Run workflow**.
+
+When the job finishes, download the **`chain_brothers_3d-debug.apk`** artifact
+from the run's **Artifacts** section. This APK is installable on any
+ARMv7/ARM64 device running Android 7.0+. It is a debug build (auto-signed with
+Godot's debug keystore); for a release build, see the manual steps below.
+
+## One-command build (local machine)
 
 If your machine has Godot 4.3, a JDK, and the Android SDK, build the APK with:
 
@@ -54,12 +73,15 @@ and `ANDROID_HOME=/path/to/sdk` if they are not on the default search path.
 4. **Review the export preset.** The bundled preset is in
    `export_presets.cfg` (preset name `Android`). It enables:
    - Architectures: `armeabi-v7a` (ARMv7) and `arm64-v8a` (ARM64).
-   - `min_sdk_version = 24` (Android 7.0), `target_sdk_version = 34`.
+   - `min_sdk = 24` (Android 7.0), `target_sdk = 34`.
    - Required permissions: `INTERNET` (required by Godot networking even for
      LAN), `ACCESS_NETWORK_STATE`, `ACCESS_WIFI_STATE`,
      `CHANGE_WIFI_MULTICAST_STATE`, `CHANGE_WIFI_STATE`, `ACCESS_FINE_LOCATION`.
-   - Large heap enabled for 2 GB devices.
-   - Landscape orientation.
+   - Landscape orientation (set via `display/window/handheld/orientation=4`,
+     i.e. `SCREEN_SENSOR_LANDSCAPE` in `project.godot`).
+   - ETC2/ASTC texture compression enabled
+     (`rendering/textures/vram_compression/import_etc2_astc=true`) — required
+     for Godot 4.3's headless Android export to succeed.
 
 5. **Configure signing.** For a debug build, use the auto-generated debug
    keystore. For a release build, supply a release keystore + key alias.

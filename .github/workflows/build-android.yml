@@ -1,0 +1,169 @@
+name: Build Android APK
+
+# Builds the Chain Brothers 3D Android APK on GitHub-hosted runners.
+# The sandbox used for development cannot run Godot / the Android toolchain,
+# so this workflow compiles the APK on GitHub infrastructure (full internet +
+# Android SDK + NDK preinstalled).
+#
+# Trigger manually from the Actions tab ("Run workflow"), or automatically on
+# pushes to main / arena/* branches.
+#
+# Output: the signed debug APK is uploaded as an artifact named
+#   chain_brothers_3d-debug.apk
+# Download it from the workflow run's "Artifacts" section.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - "arena/**"
+
+concurrency:
+  group: build-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    env:
+      # Godot 4.3 release tag (editor binary + export templates come from here).
+      GODOT_VERSION: 4.3-stable
+
+    steps:
+      # ---------------------------------------------------------------
+      # 1. Checkout the project
+      # ---------------------------------------------------------------
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ---------------------------------------------------------------
+      # 2. JDK 17 (Godot 4.3's Android export requires Java 17)
+      # ---------------------------------------------------------------
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # ---------------------------------------------------------------
+      # 3. Android SDK: NDK 23.2.8568313 + build-tools 34.0.0 + platform 34
+      #    (versions required by Godot 4.3's export template, see
+      #     platform/android/java/app/config.gradle and detect.py)
+      # ---------------------------------------------------------------
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          ndk: "23.2.8568313"
+          build-tools: "34.0.0"
+          platforms: "android-34"
+          platform-tools: true
+
+      # ---------------------------------------------------------------
+      # 4. Download the Godot 4.3 Linux editor binary
+      # ---------------------------------------------------------------
+      - name: Install Godot 4.3 editor
+        run: |
+          GODOT_URL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          echo "Downloading $GODOT_URL"
+          curl -fsSL -o /tmp/godot.zip "$GODOT_URL"
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          chmod +x /tmp/godot/Godot_v${GODOT_VERSION}_linux.x86_64
+          sudo mv "/tmp/godot/Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+          rm -rf /tmp/godot /tmp/godot.zip
+          godot --version
+
+      # ---------------------------------------------------------------
+      # 5. Install the Android export templates.
+      #    The .tpz contains a version.txt plus a contents/ prefix that Godot
+      #    strips; replicate that by extracting into the versioned templates dir.
+      # ---------------------------------------------------------------
+      - name: Install Android export templates
+        run: |
+          TPZ_URL="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          echo "Downloading $TPZ_URL"
+          curl -fsSL -o /tmp/templates.tpz "$TPZ_URL"
+          rm -rf /tmp/tpl && mkdir -p /tmp/tpl
+          unzip -q /tmp/templates.tpz -d /tmp/tpl
+          rm -f /tmp/templates.tpz
+
+          VERSION_FILE="$(find /tmp/tpl -name version.txt | head -1)"
+          VERSION="$(cat "$VERSION_FILE")"
+          CONTENTS_DIR="$(dirname "$VERSION_FILE")"
+          TARGET="$HOME/.local/share/godot/export_templates/$VERSION"
+          mkdir -p "$TARGET"
+          # Copy the contents (minus the version.txt prefix dir) into the templates dir.
+          cp -r "$CONTENTS_DIR"/. "$TARGET"/
+
+          echo "Export templates installed: $VERSION"
+          ls -la "$TARGET" | head
+
+      # ---------------------------------------------------------------
+      # 6. Tell Godot where the Android SDK and JDK live.
+      #    Godot 4.3 reads these strictly from editor settings (no env fallback):
+      #      export/android/android_sdk_path  -> $ANDROID_SDK_ROOT
+      #      export/android/java_sdk_path     -> $JAVA_HOME
+      #    Filename is editor_settings-4.3.tres (VERSION_MAJOR.MINOR).
+      # ---------------------------------------------------------------
+      - name: Configure Godot editor settings
+        run: bash scripts/ci_write_editor_settings.sh
+
+      # ---------------------------------------------------------------
+      # 7. Import project resources (builds the .godot/ import cache)
+      # ---------------------------------------------------------------
+      - name: Import project
+        run: |
+          godot --headless --path . --import
+
+      # ---------------------------------------------------------------
+      # 8. Export the debug APK
+      #    --export-debug signs with Godot's auto-generated debug keystore.
+      # ---------------------------------------------------------------
+      - name: Build debug APK
+        run: |
+          mkdir -p builds
+          godot --headless --path . --export-debug "Android" builds/chain_brothers_3d.apk
+
+      # ---------------------------------------------------------------
+      # 9. Verify the produced APK
+      # ---------------------------------------------------------------
+      - name: Verify APK
+        run: |
+          APK="builds/chain_brothers_3d.apk"
+          ls -la "$APK"
+          # Sanity: must be a valid zip/APK.
+          python3 - <<'PY'
+          import zipfile, sys
+          path = "builds/chain_brothers_3d.apk"
+          try:
+              z = zipfile.ZipFile(path)
+              names = z.namelist()
+              print(f"APK is a valid zip with {len(names)} entries.")
+              assert "classes.dex" in names, "classes.dex missing"
+              assert "AndroidManifest.xml" in names, "AndroidManifest.xml missing"
+              print("APK contains classes.dex and AndroidManifest.xml: OK")
+          except Exception as e:
+              print(f"::error::APK verification failed: {e}")
+              sys.exit(1)
+          PY
+          # Dump badging (best-effort) to confirm package name / SDK versions.
+          AAPT="$ANDROID_SDK_ROOT/build-tools/34.0.0/aapt"
+          if [ -x "$AAPT" ]; then
+              "$AAPT" dump badging "$APK" | grep -E "package:|sdkVersion:|targetSdkVersion:" || true
+          else
+              echo "aapt not found at $AAPT; skipping badging dump."
+          fi
+
+      # ---------------------------------------------------------------
+      # 10. Upload the APK as an artifact
+      # ---------------------------------------------------------------
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chain_brothers_3d-debug.apk
+          path: builds/chain_brothers_3d.apk
+          if-no-files-found: error
+          retention-days: 30

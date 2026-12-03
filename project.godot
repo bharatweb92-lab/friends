@@ -31,7 +31,9 @@ window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
-window/handheld/orientation=0
+; SCREEN_SENSOR_LANDSCAPE: strictly landscape, allows both landscape grips.
+; (0=locked landscape, 4=sensor landscape, 6=full sensor)
+window/handheld/orientation=4
 
 [input]
 
@@ -93,6 +95,8 @@ anti_aliasing/quality/use_debanding=false
 lights_and_shadows/directional_shadow/size=1024
 lights_and_shadows/positional_shadow/size=1024
 textures/decals/filter=0
+textures/vram_compression/import_etc2_astc=true
+textures/vram_compression/import_s3tc_bptc=true
 environment/defaults/default_clear_color=Color(0.05, 0.08, 0.14, 1)
 cameras/3d/use_physical_camera=false
 

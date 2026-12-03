@@ -101,7 +101,15 @@ progression), `SaveManager` (persistence), `AudioManager`, `SettingsManager`,
 ## 4. Build the APK
 
 See **[documentation/BUILD.md](documentation/BUILD.md)** for the full procedure.
-On a machine with Godot 4.3 + JDK + Android SDK, the fastest path is one command:
+
+**Easiest path — build on GitHub.** The workflow
+`.github/workflows/build-android.yml` provisions the full Godot 4.3 + Android
+toolchain on a GitHub runner and exports a signed debug APK. Push this branch,
+or run **Actions → "Build Android APK" → Run workflow**, then download the
+**`chain_brothers_3d-debug.apk`** artifact from the run's **Artifacts** section.
+
+**Local build** on a machine with Godot 4.3 + JDK + Android SDK, the fastest
+path is one command:
 
 ```
 ./build_apk.sh            # release APK -> builds/chain_brothers_3d.apk
@@ -121,12 +129,11 @@ Manual quick start:
 6. Install the same APK on both phones.
 
 > **Environment note:** this repository was developed in a sandbox **without**
-> Godot, the Android SDK, Java or physical devices, so the APK was **not**
-> compiled here. All GDScript has been statically validated with `gdtoolkit`
-> (`gdparse`, the Godot-4 GDScript parser) — see
-> **[documentation/TEST_RESULTS.md](documentation/TEST_RESULTS.md)**. Follow
-> the build steps above on a machine with the Godot + Android toolchain to
-> produce the APK.
+> Godot, the Android SDK, Java or physical devices, so the APK could not be
+> compiled locally there. All GDScript has been statically validated with
+> `gdtoolkit` (`gdparse`, the Godot-4 GDScript parser) — see
+> **[documentation/TEST_RESULTS.md](documentation/TEST_RESULTS.md)**. Use the
+> GitHub Actions workflow above (or the local steps) to produce the APK.
 
 ## 5. Play offline (hotspot guide)
 
