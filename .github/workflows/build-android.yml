@@ -23,6 +23,10 @@ concurrency:
   group: build-android-apk-${{ github.ref }}
   cancel-in-progress: true
 
+# Allow the diagnostic step to push an error log to a non-triggering branch.
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     name: Build debug APK
@@ -151,7 +155,33 @@ jobs:
       # ---------------------------------------------------------------
       - name: Import project
         run: |
-          godot --headless --path . --import
+          set +e
+          godot --headless --path . --import 2>&1 | tee /tmp/import.log
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "godot import exit code: $code"
+          if [ "$code" -ne 0 ]; then
+            cp /tmp/import.log import_error.log
+          fi
+          exit "$code"
+
+      # Diagnostic: on failure, push the captured log to a non-triggering
+      # 'diag' branch so it can be inspected (the trigger only matches
+      # main / arena/*, so pushing to diag does not loop).
+      - name: Push diagnostic log on failure
+        if: failure()
+        run: |
+          if [ -f import_error.log ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b diag
+            git add import_error.log
+            git commit -q -m "diag: godot import error log"
+            git push -f origin diag
+            echo "Diagnostic log pushed to diag branch."
+          else
+            echo "No import_error.log found."
+          fi
 
       # ---------------------------------------------------------------
       # 8. Export the debug APK
