@@ -49,16 +49,14 @@ func _build_environment(root: Node3D) -> void:
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	root.add_child(world_env)
-	# Lighting: one directional light + ambient. No real-time shadows on low.
-	var dir := DirectionalLight.new()
+	# Lighting: one directional light. Ambient light is provided by the
+	# WorldEnvironment (Environment.ambient_light_*), set above.
+	var dir := DirectionalLight3D.new()
 	dir.light_energy = 0.9
 	dir.transform = Transform3D.IDENTITY
 	dir.transform.rotation_x = deg_to_rad(-50.0)
 	dir.transform.rotation_y = deg_to_rad(30.0)
 	root.add_child(dir)
-	var amb := AmbientLight.new()
-	amb.light_energy = 0.4
-	root.add_child(amb)
 	# Camera (set as current).
 	var cam := Camera3D.new()
 	cam.current = true
@@ -114,13 +112,13 @@ func _build_obstacles(root: Node3D) -> void:
 				_switch_system.register_gate(gate)
 				group_counter += 1
 			"moving_platform_h":
-				_make_moving(root, pos, MovingPlatform.Mode.HORIZONTAL, params, Vector3.X)
+				_make_moving(root, pos, MovingPlatform.Mode.HORIZONTAL, params, Vector3.AXIS_X)
 			"moving_platform_v":
 				_make_moving(root, pos, MovingPlatform.Mode.VERTICAL, params, Vector3.UP)
 			"sliding_platform":
-				_make_moving(root, pos, MovingPlatform.Mode.SLIDE, params, Vector3.X)
+				_make_moving(root, pos, MovingPlatform.Mode.SLIDE, params, Vector3.AXIS_X)
 			"magnet_platform":
-				_make_moving(root, pos, MovingPlatform.Mode.MAGNET, params, Vector3.Z)
+				_make_moving(root, pos, MovingPlatform.Mode.MAGNET, params, Vector3.AXIS_Z)
 			"elevator":
 				var elev := Elevator.new()
 				elev.position = pos
@@ -206,8 +204,9 @@ func _build_decorations(root: Node3D) -> void:
 		var angle := (i / float(count)) * TAU
 		var radius := 34.0
 		var deco := MeshInstance3D.new()
-		var cone := ConeMesh.new()
+		var cone := CylinderMesh.new()
 		cone.radius = 1.2
+		cone.top_radius = 0.0
 		cone.height = 3.0
 		deco.mesh = cone
 		deco.position = Vector3(cos(angle) * radius, 1.5, sin(angle) * radius)

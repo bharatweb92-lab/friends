@@ -164,7 +164,8 @@ func _make_sfx_stream(name: String) -> AudioStreamWAV:
 func _make_ambient_stream(root: float, fifth: float, wave: int, amp: float) -> AudioStreamWAV:
 	var dur := 6.0
 	var n := int(dur * SAMPLE_RATE)
-	var samples := PackedFloat32Array.new(n)
+	var samples := PackedFloat32Array()
+	samples.resize(n)
 	for i in n:
 		var t := float(i) / SAMPLE_RATE
 		var s := _wave(wave, root, t) * 0.6 + _wave(wave, fifth, t) * 0.4
@@ -177,7 +178,8 @@ func _make_music_stream() -> AudioStreamWAV:
 	var note_dur := 0.5
 	var dur := notes.size() * note_dur
 	var n := int(dur * SAMPLE_RATE)
-	var samples := PackedFloat32Array.new(n)
+	var samples := PackedFloat32Array()
+	samples.resize(n)
 	for i in n:
 		var t := float(i) / SAMPLE_RATE
 		var idx := int(t / note_dur) % notes.size()
@@ -203,7 +205,8 @@ func _wave(wave: int, freq: float, t: float) -> float:
 ## Generate samples for a tone with attack/decay/release envelope.
 func _synth_samples(freq: float, dur: float, amp: float, wave: int, attack: float, decay: float, decay_level: float, release: float) -> PackedFloat32Array:
 	var n := int(dur * SAMPLE_RATE)
-	var samples := PackedFloat32Array.new(n)
+	var samples := PackedFloat32Array()
+	samples.resize(n)
 	for i in n:
 		var t := float(i) / SAMPLE_RATE
 		var env := _env(t, attack, decay, decay_level, release, amp)
@@ -250,7 +253,7 @@ func _wav_from_samples(samples: PackedFloat32Array, sample_rate: int, loop: bool
 	var wav := AudioStreamWAV.new()
 	wav.set_data(ba)
 	wav.mix_rate = sample_rate
-	wav.format = AudioStreamWAV.FORMAT_16BITS
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.loop_offset = 0 if not loop else 0
 	return wav
 

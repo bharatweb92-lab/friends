@@ -135,7 +135,7 @@ func broadcast_beacon() -> void:
 	if udp == null or not is_host:
 		return
 	var msg := BEACON_PREFIX + "|" + _room["name"] + "|" + _my_name + "|" + GAME_VERSION + "|" + str(_room["port"])
-	udp.put_packet_to("255.255.255.255:%d" % DISCOVERY_PORT, msg.to_utf8())
+	udp.put_packet_to("255.255.255.255:%d" % DISCOVERY_PORT, msg.to_bytes())
 
 ## Start/stop the periodic host beacon (host only).
 var _beacon_timer: float = 0.0
@@ -172,14 +172,14 @@ func _merge_discovery(entry: Dictionary) -> void:
 func ping_host(address: String, port: int = DISCOVERY_PORT) -> void:
 	if udp == null:
 		return
-	udp.put_packet_to("%s:%d" % [address, port], "CB3D-PING".to_utf8())
+	udp.put_packet_to("%s:%d" % [address, port], "CB3D-PING".to_bytes())
 
 ## Host responds to discovery pings with a pong carrying its name.
 func _on_discovery_packet(data: PackedByteArray, sender: String) -> void:
 	var text := data.get_string_from_utf8()
 	if text == "CB3D-PING":
 		var msg := "CB3D-PONG|" + _room["name"] + "|" + _my_name + "|" + GAME_VERSION + "|" + str(_room["port"])
-		udp.put_packet_to("%s:%d" % [sender, DISCOVERY_PORT], msg.to_utf8())
+		udp.put_packet_to("%s:%d" % [sender, DISCOVERY_PORT], msg.to_bytes())
 	elif text.begins_with(BEACON_PREFIX):
 		var parts := text.split("|")
 		if parts.size() >= 5:
@@ -240,7 +240,7 @@ func rpc_all(method: String, payload: Array) -> void:
 func receive_req_room(name: String, version: String) -> void:
 	if not is_host:
 		return
-	var sender := get_remote_sender_id()
+	var sender := multiplayer_peer.get_remote_sender_id()
 	# Validate version compatibility.
 	if version != GAME_VERSION:
 		rpc_id(sender, "receive_version_mismatch", GAME_VERSION)
@@ -259,7 +259,7 @@ func receive_version_mismatch(server_version: String) -> void:
 func receive_heartbeat(name: String) -> void:
 	_last_heartbeat = 0.0
 	# Reply so the sender can measure latency.
-	rpc_id(get_remote_sender_id(), "receive_heartbeat", _my_name)
+	rpc_id(multiplayer_peer.get_remote_sender_id(), "receive_heartbeat", _my_name)
 
 ## ---- Stats ----
 
