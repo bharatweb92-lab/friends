@@ -30,16 +30,16 @@ func _ready() -> void:
 	_frame_times.clear()
 
 func _process(delta: float) -> void:
-	var fps := float(Performance.get_monitor(Performance.RENDER_FPS))
-	var ft := float(Performance.get_monitor(Performance.RENDER_FRAME_TIME_MS))
+	var fps := float(Performance.get_monitor(Performance.TIME_FPS))
+	var ft := float(Performance.get_monitor(Performance.TIME_PROCESS))
 	_frame_times.append(ft)
 	if _frame_times.size() > ADAPTIVE_WINDOW:
 		_frame_times.remove_at(0)
 	_stats["fps"] = fps
 	_stats["frame_time_ms"] = ft
-	_stats["memory_mb"] = float(Performance.get_monitor(Performance.MEMORY_USED_BY_APPLICATION)) / 1048576.0
-	_stats["physics_ms"] = float(Performance.get_monitor(Performance.PHYSICS_PROCESS_TIME_MS))
-	_stats["draw_calls"] = int(RenderingServer.get_render_info(RenderingServer.RENDER_DRAW_CALLS_IN_FRAME))
+	_stats["memory_mb"] = float(Performance.get_monitor(Performance.MEMORY_STATIC)) / 1048576.0
+	_stats["physics_ms"] = float(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS))
+	_stats["draw_calls"] = int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))
 	if NetworkManager.is_active():
 		_stats["network_latency_ms"] = NetworkManager.get_latency_ms()
 		_stats["packets_sent"] = NetworkManager.get_packets_sent()
@@ -67,7 +67,7 @@ func _reduce_quality() -> void:
 	# Step one preset down and reduce particle budget.
 	var next := preset - 1
 	SettingsManager.set_graphics_preset(next)
-	push_info("PerformanceManager: adaptive mode lowered graphics to %s." % SettingsManager.get_preset_name(next))
+	print("PerformanceManager: adaptive mode lowered graphics to %s." % SettingsManager.get_preset_name(next))
 
 ## ---- Debug overlay ----
 
@@ -99,4 +99,4 @@ func update_overlay() -> void:
 
 ## Hook called by SettingsManager when graphics change.
 func on_graphics_changed(preset: int, scale: float) -> void:
-	push_info("PerformanceManager: graphics preset %s at scale %.2f." % [SettingsManager.get_preset_name(preset), scale])
+	print("PerformanceManager: graphics preset %s at scale %.2f." % [SettingsManager.get_preset_name(preset), scale])

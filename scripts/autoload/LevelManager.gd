@@ -80,7 +80,7 @@ func get_level_meta(level_id: int) -> Dictionary:
 		["Conveyor Chaos", "Gear Garden", "Double Control", "Factory Elevator", "Mechanical Maze", "Timing Machine", "Magnetic Platforms", "Assembly Tower", "Factory Escape"],
 		["Zero Gravity", "Planet Jump", "Cosmic Bridge", "Orbit Platforms", "Gravity Switch", "Star Maze", "Galaxy Tower", "Final Connection", "Brothers Forever"],
 	]
-	var name := names_world[world][idx]
+	var name: String = names_world[world][idx]
 	var difficulty: String
 	if idx <= 1:
 		difficulty = "Beginner"
@@ -113,7 +113,7 @@ func generate_blueprint(level_id: int, mode: int = 0) -> Dictionary:
 	var world: int = meta["world"]
 	var seed := level_id * 2654435761
 	var rng := _SeededRNG.new(seed)
-	var modules := WORLD_MODULES[world]
+	var modules: Array = WORLD_MODULES[world]
 
 	# Build a forward path of platforms with a gap that requires cooperation.
 	var platforms: Array = []

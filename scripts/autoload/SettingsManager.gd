@@ -94,12 +94,11 @@ func apply_graphics() -> void:
 
 func _apply_render_scale(scale: float) -> void:
 	# Scale the actual drawing buffer via the window content scale so low-end
-	# GPUs render fewer pixels. Guarded by a capability check so headless/CI
-	# contexts (no DisplayServer window) stay safe without try/except, which
-	# GDScript 4.3 does not support.
-	if ClassDB.class_has_method("DisplayServer", "window_set_content_scale"):
-		DisplayServer.window_set_content_scale(
-			DisplayServer.get_window_handle(), clampf(scale, 0.36, 1.0))
+	# GPUs render fewer pixels. Guarded so headless/CI contexts (no real
+	# window) stay safe without try/except, which GDScript 4.3 does not support.
+	var win := get_window()
+	if win:
+		win.content_scale = clampf(scale, 0.36, 1.0)
 
 func _preset_render_scale(preset: int) -> float:
 	match preset:
@@ -134,7 +133,8 @@ func set_graphics_preset(preset: int) -> void:
 	if preset == GraphicsPreset.ULTRA_LOW or preset == GraphicsPreset.LOW:
 		settings["max_fps"] = 30
 	else:
-		settings.setdefault("max_fps", 30)
+		if not settings.has("max_fps"):
+			settings["max_fps"] = 30
 	apply_graphics()
 	persist()
 

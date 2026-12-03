@@ -46,7 +46,7 @@ func _build_layer() -> void:
 	_camera_pad = Control.new()
 	_camera_pad.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_camera_pad.mouse_filter = Control.MOUSE_FILTER_STOP
-	_camera_pad._gui_input.connect(_on_camera_input)
+	_camera_pad.connect("_gui_input", _on_camera_input)
 	_root.add_child(_camera_pad)
 
 	# Floating joystick (left side, or right side when left-handed).
@@ -54,8 +54,8 @@ func _build_layer() -> void:
 	_joystick_base.custom_minimum_size = Vector2(JOYSTICK_RADIUS * 2, JOYSTICK_RADIUS * 2)
 	_joystick_base.position = Vector2(48, _root.size.y - 48 - JOYSTICK_RADIUS)
 	_joystick_base.mouse_filter = Control.MOUSE_FILTER_STOP
-	_joystick_base.set_anchor(1.0, 1.0)
-	_joystick_base._gui_input.connect(_on_joystick_input)
+	# Positioned via position + _apply_layout (default top-left anchor).
+	_joystick_base.connect("_gui_input", _on_joystick_input)
 	_root.add_child(_joystick_base)
 
 	_joystick_knob = Control.new()
@@ -81,7 +81,7 @@ func _add_button(name: String, label: String, offset: Vector2, size: float, prim
 	btn.flat = true
 	btn.text = label
 	btn.custom_minimum_size = Vector2(size, size)
-	btn._gui_input.connect(_make_button_input(name))
+	btn.connect("_gui_input", _make_button_input(name))
 	_root.add_child(btn)
 	_buttons[name] = btn
 
@@ -136,7 +136,7 @@ func _on_joystick_input(event: InputEvent) -> void:
 	_joystick_knob.position = rel + Vector2(JOYSTICK_RADIUS, JOYSTICK_RADIUS) - Vector2(JOYSTICK_RADIUS * 0.5, JOYSTICK_RADIUS * 0.5)
 	_joy_vec = rel / JOYSTICK_RADIUS
 	var sens: float = SettingsManager.get_float("joystick_sensitivity", 1.0)
-	movement = clampf(_joy_vec * sens, Vector2(-1.0, -1.0), Vector2(1.0, 1.0))
+	movement = (_joy_vec * sens).clamp(Vector2(-1.0, -1.0), Vector2(1.0, 1.0))
 
 func _on_camera_input(event: InputEvent) -> void:
 	var touch: InputEventScreenTouch = event as InputEventScreenTouch

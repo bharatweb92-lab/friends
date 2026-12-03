@@ -394,7 +394,7 @@ func _build_level_select(p: Control) -> void:
 		btn.tooltip_text = meta["name"] if unlocked else "Locked"
 		if unlocked:
 			var stars := LevelManager.get_stars(i)
-			btn.text = "%d  %s" % [i, "*" * stars]
+			btn.text = "%d  %s" % [i, "*".repeat(stars)]
 			btn.pressed.connect(_on_start_level.bind(i))
 		else:
 			btn.disabled = true
@@ -580,7 +580,7 @@ func _on_sfx_up(lbl: Label, _b: Button) -> void:
 func _on_reset_save(_b: Button) -> void:
 	AudioManager.play_sfx("button")
 	SaveManager.reset_save()
-	push_info("Save reset. Restarting to menu.")
+	print("Save reset. Restarting to menu.")
 	get_tree().create_timer(0.5).timeout.connect(func(): show_screen("main_menu"))
 
 ## ---- How to play / tutorial / credits ----

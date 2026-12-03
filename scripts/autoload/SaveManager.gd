@@ -88,7 +88,7 @@ func set_section(name: String, value: Dictionary) -> void:
 
 func update_section(name: String, callback: Callable) -> void:
 	var sec := get_section(name)
-	callback(sec)
+	callback.call(sec)
 	# write_save() is called explicitly by mutating code to batch writes.
 
 ## Commit everything to disk.

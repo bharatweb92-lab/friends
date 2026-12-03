@@ -63,7 +63,9 @@ func goto_lobby() -> void:
 	state = GameState.LOBBY
 	UIManager.show_screen("lobby")
 
-func goto_level_select(world: int = current_world) -> void:
+func goto_level_select(world: int = -1) -> void:
+	if world < 0:
+		world = current_world
 	current_world = world
 	state = GameState.LEVEL_SELECT
 	UIManager.show_screen("level_select")

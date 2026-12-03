@@ -47,7 +47,7 @@ func _physics_process(delta: float) -> void:
 			var rel: Vector2 = Vector2(p.global_position.x - global_position.x, p.global_position.z - global_position.z)
 			sum += rel
 	# Tilt away from the heavier side, clamped.
-	_target_tilt = clampf(sum * 0.05 * tilt_gain, Vector2(-_max_tilt, -_max_tilt), Vector2(_max_tilt, _max_tilt))
+	_target_tilt = (sum * 0.05 * tilt_gain).clamp(Vector2(-_max_tilt, -_max_tilt), Vector2(_max_tilt, _max_tilt))
 	tilt = _target_tilt.lerp(tilt, 1.0 - exp(-6.0 * delta))
 	rotation.x = tilt.y
 	rotation.z = -tilt.x
