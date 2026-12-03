@@ -53,7 +53,7 @@ class PressurePlate:
 		pressed_changed.emit(v)
 		# Report to the authoritative host so the gate stays in sync.
 		if NetworkManager.is_active():
-			NetworkManager.rpc_all("sync_plate_state", [get_node_path().hash(), v])
+			NetworkManager.rpc_all("sync_plate_state", [get_path().hash(), v])
 
 	func is_pressed() -> bool:
 		return _is_pressed
@@ -149,7 +149,7 @@ func sync_plate_state(payload: Array) -> void:
 	# Find the plate with this node hash and update it, then evaluate.
 	for group_id in _plates:
 		for plate in _plates[group_id]:
-			if plate.get_node_path().hash() == node_hash:
+			if plate.get_path().hash() == node_hash:
 				plate._is_pressed = pressed
 				plate.pressed_changed.emit(pressed)
 				_evaluate_group(int(group_id))

@@ -37,7 +37,7 @@ func solve(a: Node, b: Node, dt: float) -> float:
 	var pa: Vector3 = a.global_position
 	var pb: Vector3 = b.global_position
 	# Guard against NaN/Inf from a broken physics step.
-	if not is_finite(pa) or not is_finite(pb):
+	if not is_finite(pa.x) or not is_finite(pa.y) or not is_finite(pa.z) or not is_finite(pb.x) or not is_finite(pb.y) or not is_finite(pb.z):
 		return tension
 
 	var delta: Vector3 = pb - pa
@@ -52,7 +52,7 @@ func solve(a: Node, b: Node, dt: float) -> float:
 	if dist <= slack_threshold:
 		tension = 0.0
 	else:
-		var t := (dist - slack_threshold) / max(max_length - slack_threshold, 1e-3)
+		var t: float = (dist - slack_threshold) / max(max_length - slack_threshold, 1e-3)
 		tension = clampf(t, 0.0, 1.0)
 
 	# Apply the constraint over a bounded number of iterations for stability.
@@ -85,7 +85,7 @@ func solve(a: Node, b: Node, dt: float) -> float:
 ## per-frame displacement so the chain can never teleport a brother through a
 ## platform.
 func _safe_move(player: Node, offset: Vector3, dt: float) -> void:
-	if not is_finite(offset):
+	if not is_finite(offset.x) or not is_finite(offset.y) or not is_finite(offset.z):
 		return
 	var cap: Vector3 = Vector3(max_correction_speed, max_correction_speed, max_correction_speed) * dt
 	var clamped: Vector3 = offset.clamp(-cap, cap)

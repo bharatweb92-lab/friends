@@ -56,14 +56,14 @@ func activate() -> void:
 	# Persist the last checkpoint so a recreated session can resume.
 	SaveManager.store_checkpoint(GameManager.current_level_id, {"respawn": respawn})
 	if NetworkManager.is_active():
-		NetworkManager.rpc_all("activate_checkpoint", [get_node_path().hash(), respawn])
+		NetworkManager.rpc_all("activate_checkpoint", [get_path().hash(), respawn])
 	activated.emit()
 
 ## Remote activation (client mirrors host).
 func activate_checkpoint(payload: Array) -> void:
 	var node_hash: int = int(payload[0])
 	var respawn: Vector3 = payload[1]
-	if node_hash != get_node_path().hash():
+	if node_hash != get_path().hash():
 		return
 	if active:
 		return

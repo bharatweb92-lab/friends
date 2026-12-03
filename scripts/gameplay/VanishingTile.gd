@@ -67,7 +67,7 @@ func _retract() -> void:
 	_collision.disabled = true
 	_mesh.visible = false
 	if NetworkManager.is_active():
-		NetworkManager.rpc_all("set_tile_state", [get_node_path().hash(), true])
+		NetworkManager.rpc_all("set_tile_state", [get_path().hash(), true])
 
 func _restore() -> void:
 	_retracted = false
@@ -79,7 +79,7 @@ func _restore() -> void:
 func set_tile_state(payload: Array) -> void:
 	var node_hash: int = int(payload[0])
 	var retracted: bool = bool(payload[1])
-	if node_hash != get_node_path().hash():
+	if node_hash != get_path().hash():
 		return
 	if retracted:
 		_retract()

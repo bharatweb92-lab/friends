@@ -102,7 +102,7 @@ func create_host(port: int = DEFAULT_PORT, max_clients: int = 4) -> Error:
 		push_error("NetworkManager: failed to create host on port %d: %s" % [port, err])
 		peer = null
 		return err
-	multiplayer = peer
+	get_tree().set_multiplayer(peer)
 	connected = true
 	_last_heartbeat = 0.0
 	print("NetworkManager: hosting room '%s' on port %d." % [_room["name"], port])
@@ -119,7 +119,7 @@ func create_client(address: String, port: int = DEFAULT_PORT) -> Error:
 		push_error("NetworkManager: failed to connect to %s:%d: %s" % [address, port, err])
 		peer = null
 		return err
-	multiplayer = peer
+	get_tree().set_multiplayer(peer)
 	connected = true
 	reconnecting = false
 	_last_heartbeat = 0.0
@@ -302,7 +302,7 @@ func _list_interfaces() -> Array:
 func close_session() -> void:
 	if peer != null:
 		peer.close()
-		multiplayer = null
+		get_tree().set_multiplayer(null)
 		peer = null
 	if udp != null:
 		udp.close()

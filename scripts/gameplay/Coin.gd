@@ -49,12 +49,12 @@ func collect() -> void:
 		_mesh.visible = false
 	GameManager.session["coins"] = int(GameManager.session.get("coins", 0)) + 1
 	if NetworkManager.is_active():
-		NetworkManager.rpc_all("collect_coin", [get_node_path().hash()])
+		NetworkManager.rpc_all("collect_coin", [get_path().hash()])
 
 ## Remote collection mirror (client).
 func collect_coin(payload: Array) -> void:
 	var node_hash: int = int(payload[0])
-	if node_hash != get_node_path().hash():
+	if node_hash != get_path().hash():
 		return
 	if not collected:
 		collect()

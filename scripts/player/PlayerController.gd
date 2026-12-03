@@ -251,20 +251,23 @@ func _lerp_angle(a: float, b: float, t: float) -> float:
 ## Ride a moving platform: detect the body under our feet and follow its
 ## surface velocity.
 func _update_riding(dt: float) -> void:
-	var floor_body := get_floor_body()
+	# Godot 4 has no get_floor_body(); resolve the floor body from the last
+	# slide collision's collider.
+	var coll := get_last_slide_collision()
+	var floor_body: CollisionObject3D = coll.get_collider() if coll != null else null
 	if floor_body == null:
 		_riding_platform = null
 		return
 	if floor_body == _riding_platform:
 		# Continue riding.
 		if floor_body.has_method("get_surface_velocity"):
-			var surf := floor_body.get_surface_velocity(global_position)
+			var surf: Vector3 = floor_body.call("get_surface_velocity", global_position)
 			global_position += surf * dt
 		return
 	# New platform.
 	if floor_body.has_method("get_surface_velocity"):
 		_riding_platform = floor_body
-		var surf := floor_body.get_surface_velocity(global_position)
+		var surf: Vector3 = floor_body.call("get_surface_velocity", global_position)
 		global_position += surf * dt
 	else:
 		_riding_platform = null
@@ -402,7 +405,7 @@ func update_gravity_zones() -> void:
 	var blend := 1.0
 	for zone in zones:
 		if is_instance_valid(zone) and zone.is_in_group("gravity_zone"):
-			var center := zone.global_position
+			var center: Vector3 = zone.global_position
 			var half := 3.0
 			if absf(global_position.x - center.x) < half and absf(global_position.z - center.z) < half \
 				and absf(global_position.y - center.y) < 4.0:
