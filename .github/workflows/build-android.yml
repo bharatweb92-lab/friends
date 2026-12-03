@@ -165,25 +165,6 @@ jobs:
           fi
           exit "$code"
 
-      # Diagnostic: on failure, push the captured log to a non-triggering
-      # 'diag' branch so it can be inspected (the trigger only matches
-      # main / arena/*, so pushing to diag does not loop).
-      - name: Push diagnostic log on failure
-        if: failure()
-        run: |
-          if [ -f import_error.log ] || [ -f export_error.log ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git checkout -b diag
-            [ -f import_error.log ] && git add import_error.log
-            [ -f export_error.log ] && git add export_error.log
-            git commit -q -m "diag: godot build error log"
-            git push -f origin diag
-            echo "Diagnostic log(s) pushed to diag branch."
-          else
-            echo "No diagnostic log found."
-          fi
-
       # ---------------------------------------------------------------
       # 8. Export the debug APK
       #    --export-debug signs with Godot's auto-generated debug keystore.
@@ -241,3 +222,23 @@ jobs:
           path: builds/chain_brothers_3d.apk
           if-no-files-found: error
           retention-days: 30
+
+      # Diagnostic: on failure, push captured logs to a non-triggering 'diag'
+      # branch so they can be inspected (the trigger only matches main /
+      # arena/*, so pushing to diag does not loop). Must run last so it sees
+      # failures from the import/export steps above.
+      - name: Push diagnostic log on failure
+        if: failure()
+        run: |
+          if [ -f import_error.log ] || [ -f export_error.log ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -b diag
+            [ -f import_error.log ] && git add import_error.log
+            [ -f export_error.log ] && git add export_error.log
+            git commit -q -m "diag: godot build error log"
+            git push -f origin diag
+            echo "Diagnostic log(s) pushed to diag branch."
+          else
+            echo "No diagnostic log found."
+          fi
