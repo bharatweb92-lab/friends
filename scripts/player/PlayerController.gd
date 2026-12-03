@@ -103,7 +103,9 @@ func _build_humanoid() -> void:
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.4
 	shape.height = 1.4
-	add_collision_shape(shape)
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	add_child(cs)
 
 func _make_limb(pos: Vector3, size: Vector3) -> MeshInstance3D:
 	var m := MeshInstance3D.new()

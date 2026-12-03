@@ -14,7 +14,9 @@ func _ready() -> void:
 	_sensor = Area3D.new()
 	var shape := SphereShape3D.new()
 	shape.radius = _activation_radius
-	_sensor.add_collision_shape(shape)
+	var cs1 := CollisionShape3D.new()
+	cs1.shape = shape
+	_sensor.add_child(cs1)
 	_sensor.body_entered.connect(_on_player_enter)
 	_sensor.body_exited.connect(_on_player_exit)
 	add_child(_sensor)

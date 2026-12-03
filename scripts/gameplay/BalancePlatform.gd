@@ -18,7 +18,9 @@ func _ready() -> void:
 	_sensor = Area3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(5.0, 1.0, 5.0)
-	_sensor.add_collision_shape(shape)
+	var cs1 := CollisionShape3D.new()
+	cs1.shape = shape
+	_sensor.add_child(cs1)
 	_sensor.body_entered.connect(_on_player_enter)
 	_sensor.body_exited.connect(_on_player_exit)
 	add_child(_sensor)
@@ -31,7 +33,9 @@ func _ready() -> void:
 		add_child(_mesh)
 	var collider := BoxShape3D.new()
 	collider.size = Vector3(5.0, 1.0, 5.0)
-	add_collision_shape(collider)
+	var cs2 := CollisionShape3D.new()
+	cs2.shape = collider
+	add_child(cs2)
 
 func _on_player_enter(body: Node) -> void:
 	if body.is_in_group("player"):

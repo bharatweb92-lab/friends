@@ -118,8 +118,8 @@ func pause_game() -> void:
 	_paused_by_user = true
 	state = GameState.PAUSED
 	if _level_root:
-		_level_root.set_process(false)
-		_level_root.set_physics_process(false)
+		_level_root.process = false
+		_level_root.physics_process = false
 	UIManager.show_screen("pause")
 	AudioManager.stop_all_sfx()
 
@@ -129,8 +129,8 @@ func resume_game() -> void:
 	_paused_by_user = false
 	state = GameState.PLAYING
 	if _level_root:
-		_level_root.set_process(true)
-		_level_root.set_physics_process(true)
+		_level_root.process = true
+		_level_root.physics_process = true
 	UIManager.show_screen("hud")
 
 func quit_to_menu() -> void:
@@ -144,8 +144,8 @@ func on_network_disconnected() -> void:
 	if state == GameState.PLAYING or state == GameState.PAUSED:
 		state = GameState.RECONNECTING
 		if _level_root:
-			_level_root.set_process(false)
-			_level_root.set_physics_process(false)
+			_level_root.process = false
+			_level_root.physics_process = false
 		AudioManager.stop_all_sfx()
 		UIManager.show_screen("reconnect")
 
@@ -153,8 +153,8 @@ func on_network_reconnected() -> void:
 	if state == GameState.RECONNECTING:
 		state = GameState.PLAYING
 		if _level_root:
-			_level_root.set_process(true)
-			_level_root.set_physics_process(true)
+			_level_root.process = true
+			_level_root.physics_process = true
 		UIManager.show_screen("hud")
 
 func on_version_mismatch(server_version: String) -> void:

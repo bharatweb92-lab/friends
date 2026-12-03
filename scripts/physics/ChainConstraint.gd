@@ -70,8 +70,8 @@ func solve(a: Node, b: Node, dt: float) -> float:
 		var overshoot: float = dl - max_length
 		# Each brother is pulled halfway toward the other, capped by budget.
 		var move: float = minf(overshoot * 0.5, correction_budget)
-		_safe_move(a, -dn * move)
-		_safe_move(b, dn * move)
+		_safe_move(a, -dn * move, dt)
+		_safe_move(b, dn * move, dt)
 		correction_budget -= move * 2.0
 
 	# Cooperative recovery: if a brother is falling, add a gentle pull toward
@@ -84,10 +84,10 @@ func solve(a: Node, b: Node, dt: float) -> float:
 ## Move a player by `offset`, guarding against NaN and clamping to a sane max
 ## per-frame displacement so the chain can never teleport a brother through a
 ## platform.
-func _safe_move(player: Node, offset: Vector3) -> void:
+func _safe_move(player: Node, offset: Vector3, dt: float) -> void:
 	if not is_finite(offset):
 		return
-	var cap: Vector3 = Vector3(max_correction_speed, max_correction_speed, max_correction_speed) * get_physics_process_delta()
+	var cap: Vector3 = Vector3(max_correction_speed, max_correction_speed, max_correction_speed) * dt
 	var clamped: Vector3 = offset.clamp(-cap, cap)
 	player.global_position += clamped
 
@@ -102,9 +102,9 @@ func _apply_recovery(a: Node, b: Node, dir: Vector3, dist: float, dt: float) -> 
 	var pull_force: float = recovery_strength * 6.0 * dt
 	pull_force = minf(pull_force, max_correction_speed * dt)
 	if a_falling:
-		_safe_move(a, dir * pull_force)
+		_safe_move(a, dir * pull_force, dt)
 	if b_falling:
-		_safe_move(b, -dir * pull_force)
+		_safe_move(b, -dir * pull_force, dt)
 
 func _is_falling(player: Node) -> bool:
 	if not is_instance_valid(player) or not player.has_method("is_falling"):

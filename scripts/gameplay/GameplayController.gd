@@ -13,6 +13,8 @@ extends Node
 ## inputs, keeping the network budget small.
 
 const NET_HZ: int = 18
+## Fixed-point scale for snapshot float serialization (centimeter precision).
+const SNAP_SCALE: float = 100.0
 var _net_accum: float = 0.0
 var _seq: int = 0
 
@@ -121,7 +123,7 @@ func _physics_process(delta: float) -> void:
 		# Timer.
 		GameManager.session["timer"] = float(GameManager.session.get("timer", 0.0)) + delta
 		# Respawn on falling off the world.
-		_handle_respawn()
+		_handle_respawn(delta)
 		# Broadcast snapshots at a fixed rate.
 		_net_accum += delta
 		if _net_accum >= 1.0 / NET_HZ:
@@ -140,7 +142,7 @@ func _physics_process(delta: float) -> void:
 			var tension := _chain.solve(_players[0], _players[1], delta)
 			GameManager.session["chain_tension"] = tension
 			GameManager.session["timer"] = float(GameManager.session.get("timer", 0.0)) + delta
-			_handle_respawn()
+			_handle_respawn(delta)
 		else:
 			# Multiplayer client: send input to host (reliable, rate-limited).
 			_net_accum += delta
@@ -171,8 +173,8 @@ func _practice_drive_remote(delta: float) -> void:
 		remote_p.global_position += move
 	remote_p.rotation.y = atan2(to_local.x, to_local.z)
 
-func _handle_respawn() -> void:
-	_respawn_timer -= get_physics_process_delta()
+func _handle_respawn(delta: float) -> void:
+	_respawn_timer -= delta
 	for p in _players:
 		if p.global_position.y < -25.0 and _respawn_timer <= 0.0:
 			p.respawn()
@@ -181,7 +183,7 @@ func _handle_respawn() -> void:
 
 func _pulse_vibration() -> void:
 	if OS.has_feature("android"):
-		OS.vibrate(50)
+		Input.start_joy_vibration(0, 0.4, 0.8, 0.05)
 
 ## ---- Network: host broadcast ----
 
@@ -194,17 +196,23 @@ func _broadcast_snapshot() -> void:
 		var payload := _pack_snapshot(i, p, float(GameManager.session.get("chain_tension", 0.0)))
 		NetworkManager.send_snapshot(payload)
 
-## Pack a compact snapshot: [idx, seq(2), pos(3f), rot(f), vel(3f), anim(1), fall(1), tension(f)].
+## Pack a compact snapshot: [idx, seq(2), pos(3i), rot(i), vel(3i), tension(i), anim(1), fall(1)].
+## Floats are quantized to fixed-point int32 (scale SNAP_SCALE) for stable serialization.
 func _pack_snapshot(idx: int, p: PlayerController, tension: float) -> PackedByteArray:
 	var buf := PackedByteArray()
 	buf.append(idx)
-	buf.append_array(short_to_bytes(_seq))
-	var floats := PackedFloat32Array()
-	floats.append_array(p.global_position)
-	floats.append(p.rotation.y)
-	floats.append_array(p.velocity)
-	floats.append(tension)
-	buf.append_array(floats.as_byte_array())
+	buf.append_array(PackedByteArray([_seq & 0xFF, (_seq >> 8) & 0xFF]))
+	var vals := PackedInt32Array()
+	vals.append(int(round(p.global_position.x * SNAP_SCALE)))
+	vals.append(int(round(p.global_position.y * SNAP_SCALE)))
+	vals.append(int(round(p.global_position.z * SNAP_SCALE)))
+	vals.append(int(round(p.rotation.y * SNAP_SCALE)))
+	vals.append(int(round(p.velocity.x * SNAP_SCALE)))
+	vals.append(int(round(p.velocity.y * SNAP_SCALE)))
+	vals.append(int(round(p.velocity.z * SNAP_SCALE)))
+	vals.append(int(round(tension * SNAP_SCALE)))
+	for v in vals:
+		buf.append_array(PackedByteArray([v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF, (v >> 24) & 0xFF]))
 	buf.append(p.get_animation_state())
 	buf.append(1 if p.is_falling() else 0)
 	return buf
@@ -265,15 +273,20 @@ func _apply_buffered_snapshots() -> void:
 		off += 2
 		if idx < 0 or idx >= _players.size():
 			continue
-		var floats := PackedFloat32Array()
-		floats.from_byte_array(data, off)
-		off += floats.size() * 4
-		if floats.size() < 8:
+		# Read 8 fixed-point int32 values (32 bytes).
+		if data.size() < off + 32:
 			continue
-		var pos := Vector3(floats[0], floats[1], floats[2])
-		var rot_y: float = floats[3]
-		var vel := Vector3(floats[4], floats[5], floats[6])
-		var tension: float = floats[7]
+		var vals := PackedInt32Array()
+		for _k in 8:
+			var b0 := data[off] | (data[off + 1] << 8) | (data[off + 2] << 16) | (data[off + 3] << 24)
+			if b0 >= 0x80000000:
+				b0 -= 0x100000000
+			vals.append(b0)
+			off += 4
+		var pos := Vector3(vals[0] / SNAP_SCALE, vals[1] / SNAP_SCALE, vals[2] / SNAP_SCALE)
+		var rot_y: float = vals[3] / SNAP_SCALE
+		var vel := Vector3(vals[4] / SNAP_SCALE, vals[5] / SNAP_SCALE, vals[6] / SNAP_SCALE)
+		var tension: float = vals[7] / SNAP_SCALE
 		var anim := data[off] if off < data.size() else 0
 		var falling := data[off + 1] if off + 1 < data.size() else 0
 		GameManager.session["chain_tension"] = tension

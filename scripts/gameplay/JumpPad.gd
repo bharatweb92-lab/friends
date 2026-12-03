@@ -10,7 +10,7 @@ var _players: Array = []
 var _mesh: MeshInstance3D
 
 func _ready() -> void:
-	monitor = true
+	monitoring = true
 	monitorable = true
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exit)
@@ -23,7 +23,9 @@ func _ready() -> void:
 		add_child(_mesh)
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(3.0, 0.5, 3.0)
-	add_collision_shape(shape)
+	var cs1 := CollisionShape3D.new()
+	cs1.shape = shape
+	add_child(cs1)
 
 func _on_body_entered(body: Node) -> void:
 	if not body.is_in_group("player"):

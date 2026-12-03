@@ -26,7 +26,9 @@ func _build() -> void:
 	add_child(_mesh)
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(6.0, 1.0, 4.0)
-	add_collision_shape(shape)
+	var cs1 := CollisionShape3D.new()
+	cs1.shape = shape
+	add_child(cs1)
 
 func get_surface_velocity(_world_pos: Vector3) -> Vector3:
 	return direction * conveyor_speed

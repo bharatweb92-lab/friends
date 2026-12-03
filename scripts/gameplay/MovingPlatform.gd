@@ -79,4 +79,6 @@ func _build_mesh() -> void:
 	var shape := CapsuleShape3D.new()
 	shape.radius = 2.4
 	shape.height = 1.0
-	add_collision_shape(shape)
+	var cs1 := CollisionShape3D.new()
+	cs1.shape = shape
+	add_child(cs1)

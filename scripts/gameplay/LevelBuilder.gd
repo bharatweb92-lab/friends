@@ -77,7 +77,9 @@ func _build_platforms(root: Node3D) -> void:
 		body.add_child(mesh)
 		var shape := BoxShape3D.new()
 		shape.size = size
-		body.add_collision_shape(shape)
+		var cs1 := CollisionShape3D.new()
+		cs1.shape = shape
+		body.add_child(cs1)
 		body.set_transparency(BaseMaterial3D.TRANSPARENCY_ALPHA)
 		root.add_child(body)
 

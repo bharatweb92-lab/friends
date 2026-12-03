@@ -11,6 +11,7 @@ var _timer: float = 0.0
 var _mode: int = 0   # 0 = retract while stood on, 1 = retract after first touch
 var _mesh: MeshInstance3D
 var _shape: BoxShape3D
+var _collision: CollisionShape3D
 var _sensor: Area3D
 
 func _ready() -> void:
@@ -18,7 +19,9 @@ func _ready() -> void:
 	_sensor = Area3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(3.0, 0.4, 3.0)
-	_sensor.add_collision_shape(shape)
+	var scs := CollisionShape3D.new()
+	scs.shape = shape
+	_sensor.add_child(scs)
 	_sensor.body_entered.connect(_on_player_enter)
 	add_child(_sensor)
 
@@ -33,7 +36,9 @@ func _build() -> void:
 	add_child(_mesh)
 	_shape = BoxShape3D.new()
 	_shape.size = Vector3(3.0, 1.0, 3.0)
-	add_collision_shape(_shape)
+	_collision = CollisionShape3D.new()
+	_collision.shape = _shape
+	add_child(_collision)
 
 func _on_player_enter(body: Node) -> void:
 	if not body.is_in_group("player"):
@@ -59,22 +64,22 @@ func _physics_process(delta: float) -> void:
 
 func _retract() -> void:
 	_retracted = true
-	remove_collision_shape(_shape)
+	_collision.disabled = true
 	_mesh.visible = false
 	if NetworkManager.is_active():
-		NetworkManager.rpc_all("set_tile_state", [_get_node_path().hash(), true])
+		NetworkManager.rpc_all("set_tile_state", [get_node_path().hash(), true])
 
 func _restore() -> void:
 	_retracted = false
 	_timer = 0.0
-	add_collision_shape(_shape)
+	_collision.disabled = false
 	_mesh.visible = true
 
 ## Remote state application (client mirrors host).
 func set_tile_state(payload: Array) -> void:
 	var node_hash: int = int(payload[0])
 	var retracted: bool = bool(payload[1])
-	if node_hash != _get_node_path().hash():
+	if node_hash != get_node_path().hash():
 		return
 	if retracted:
 		_retract()

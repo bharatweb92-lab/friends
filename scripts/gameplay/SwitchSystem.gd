@@ -17,7 +17,7 @@ class PressurePlate:
 	var _mesh: MeshInstance3D
 
 	func _ready() -> void:
-		monitor = true
+		monitoring = true
 		monitorable = true
 		_build_mesh()
 		body_entered.connect(_on_body_entered)
@@ -34,7 +34,9 @@ class PressurePlate:
 		add_child(_mesh)
 		var shape := BoxShape3D.new()
 		shape.size = Vector3(3.0, 0.3, 3.0)
-		add_collision_shape(shape)
+		var cs1 := CollisionShape3D.new()
+		cs1.shape = shape
+		add_child(cs1)
 
 	func _on_body_entered(body: Node) -> void:
 		if body.is_in_group("player"):
@@ -51,7 +53,7 @@ class PressurePlate:
 		pressed_changed.emit(v)
 		# Report to the authoritative host so the gate stays in sync.
 		if NetworkManager.is_active():
-			NetworkManager.rpc_all("sync_plate_state", [_get_node_path().hash(), v])
+			NetworkManager.rpc_all("sync_plate_state", [get_node_path().hash(), v])
 
 	func is_pressed() -> bool:
 		return _is_pressed
@@ -80,7 +82,9 @@ class Gate:
 		add_child(_mesh)
 		var shape := BoxShape3D.new()
 		shape.size = Vector3(6.0, 4.0, 0.5)
-		add_collision_shape(shape)
+		var cs2 := CollisionShape3D.new()
+		cs2.shape = shape
+		add_child(cs2)
 
 	func open() -> void:
 		if _open:
@@ -145,7 +149,7 @@ func sync_plate_state(payload: Array) -> void:
 	# Find the plate with this node hash and update it, then evaluate.
 	for group_id in _plates:
 		for plate in _plates[group_id]:
-			if plate._get_node_path().hash() == node_hash:
+			if plate.get_node_path().hash() == node_hash:
 				plate._is_pressed = pressed
 				plate.pressed_changed.emit(pressed)
 				_evaluate_group(int(group_id))

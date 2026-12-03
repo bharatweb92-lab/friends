@@ -9,7 +9,7 @@ func _ready() -> void:
 	LevelManager.set_player_name(LevelManager.get_player_name())
 	UIManager.show_screen("main_menu")
 	# Diagnostics overlay off by default; toggle with F1 for local testing.
-	set_process_input(true)
+	process_input = true
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause_game"):

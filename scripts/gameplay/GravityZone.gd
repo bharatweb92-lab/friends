@@ -8,7 +8,7 @@ var gravity_scale: float = 0.5
 var _mesh: MeshInstance3D
 
 func _ready() -> void:
-	monitor = true
+	monitoring = true
 	monitorable = true
 	add_to_group("gravity_zone")
 	if _mesh == null:
@@ -20,4 +20,6 @@ func _ready() -> void:
 		add_child(_mesh)
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(6.0, 8.0, 6.0)
-	add_collision_shape(shape)
+	var cs1 := CollisionShape3D.new()
+	cs1.shape = shape
+	add_child(cs1)

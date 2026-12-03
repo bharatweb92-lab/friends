@@ -9,7 +9,7 @@ var _mesh: MeshInstance3D
 var _tween: Tween
 
 func _ready() -> void:
-	monitor = true
+	monitoring = true
 	monitorable = true
 	add_to_group("coin")
 	body_entered.connect(_on_body_entered)
@@ -27,7 +27,9 @@ func _build() -> void:
 	add_child(_mesh)
 	var shape := SphereShape3D.new()
 	shape.radius = 0.7
-	add_collision_shape(shape)
+	var cs1 := CollisionShape3D.new()
+	cs1.shape = shape
+	add_child(cs1)
 
 func _process(delta: float) -> void:
 	if not collected and _mesh:
@@ -47,12 +49,12 @@ func collect() -> void:
 		_mesh.visible = false
 	GameManager.session["coins"] = int(GameManager.session.get("coins", 0)) + 1
 	if NetworkManager.is_active():
-		NetworkManager.rpc_all("collect_coin", [_get_node_path().hash()])
+		NetworkManager.rpc_all("collect_coin", [get_node_path().hash()])
 
 ## Remote collection mirror (client).
 func collect_coin(payload: Array) -> void:
 	var node_hash: int = int(payload[0])
-	if node_hash != _get_node_path().hash():
+	if node_hash != get_node_path().hash():
 		return
 	if not collected:
 		collect()

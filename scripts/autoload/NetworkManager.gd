@@ -54,7 +54,7 @@ var discovered_rooms: Array = []
 
 func _ready() -> void:
 	udp = PacketPeerUDP.new()
-	var err := udp.listen(DISCOVERY_PORT)
+	var err: Error = udp.listen(DISCOVERY_PORT)
 	if err != OK:
 		push_warning("NetworkManager: discovery socket failed to bind (%s). Manual IP joining still available." % err)
 	else:
@@ -102,7 +102,7 @@ func create_host(port: int = DEFAULT_PORT, max_clients: int = 4) -> Error:
 		push_error("NetworkManager: failed to create host on port %d: %s" % [port, err])
 		peer = null
 		return err
-	multiplayer_peer = peer
+	multiplayer = peer
 	connected = true
 	_last_heartbeat = 0.0
 	print("NetworkManager: hosting room '%s' on port %d." % [_room["name"], port])
@@ -119,7 +119,7 @@ func create_client(address: String, port: int = DEFAULT_PORT) -> Error:
 		push_error("NetworkManager: failed to connect to %s:%d: %s" % [address, port, err])
 		peer = null
 		return err
-	multiplayer_peer = peer
+	multiplayer = peer
 	connected = true
 	reconnecting = false
 	_last_heartbeat = 0.0
@@ -134,7 +134,7 @@ func create_client(address: String, port: int = DEFAULT_PORT) -> Error:
 func broadcast_beacon() -> void:
 	if udp == null or not is_host:
 		return
-	var msg := BEACON_PREFIX + "|" + _room["name"] + "|" + _my_name + "|" + GAME_VERSION + "|" + str(_room["port"])
+	var msg: String = BEACON_PREFIX + "|" + _room["name"] + "|" + _my_name + "|" + GAME_VERSION + "|" + str(_room["port"])
 	udp.put_packet_to("255.255.255.255:%d" % DISCOVERY_PORT, msg.to_utf8_buffer())
 
 ## Start/stop the periodic host beacon (host only).
@@ -178,7 +178,7 @@ func ping_host(address: String, port: int = DISCOVERY_PORT) -> void:
 func _on_discovery_packet(data: PackedByteArray, sender: String) -> void:
 	var text := data.get_string_from_utf8()
 	if text == "CB3D-PING":
-		var msg := "CB3D-PONG|" + _room["name"] + "|" + _my_name + "|" + GAME_VERSION + "|" + str(_room["port"])
+		var msg: String = "CB3D-PONG|" + _room["name"] + "|" + _my_name + "|" + GAME_VERSION + "|" + str(_room["port"])
 		udp.put_packet_to("%s:%d" % [sender, DISCOVERY_PORT], msg.to_utf8_buffer())
 	elif text.begins_with(BEACON_PREFIX):
 		var parts := text.split("|")
@@ -240,7 +240,7 @@ func rpc_all(method: String, payload: Array) -> void:
 func receive_req_room(name: String, version: String) -> void:
 	if not is_host:
 		return
-	var sender := multiplayer_peer.get_remote_sender_id()
+	var sender: int = peer.get_remote_sender_id()
 	# Validate version compatibility.
 	if version != GAME_VERSION:
 		rpc_id(sender, "receive_version_mismatch", GAME_VERSION)
@@ -259,7 +259,7 @@ func receive_version_mismatch(server_version: String) -> void:
 func receive_heartbeat(name: String) -> void:
 	_last_heartbeat = 0.0
 	# Reply so the sender can measure latency.
-	rpc_id(multiplayer_peer.get_remote_sender_id(), "receive_heartbeat", _my_name)
+	rpc_id(peer.get_remote_sender_id(), "receive_heartbeat", _my_name)
 
 ## ---- Stats ----
 
@@ -302,7 +302,7 @@ func _list_interfaces() -> Array:
 func close_session() -> void:
 	if peer != null:
 		peer.close()
-		multiplayer_peer = null
+		multiplayer = null
 		peer = null
 	if udp != null:
 		udp.close()

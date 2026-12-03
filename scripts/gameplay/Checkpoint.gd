@@ -13,7 +13,7 @@ var _mesh: MeshInstance3D
 var _light: MeshInstance3D
 
 func _ready() -> void:
-	monitor = true
+	monitoring = true
 	monitorable = true
 	add_to_group("checkpoint")
 	body_entered.connect(_on_body_entered)
@@ -34,7 +34,9 @@ func _build() -> void:
 	add_child(_mesh)
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(1.0, 3.0, 1.0)
-	add_collision_shape(shape)
+	var cs1 := CollisionShape3D.new()
+	cs1.shape = shape
+	add_child(cs1)
 
 func _on_body_entered(body: Node) -> void:
 	if not body.is_in_group("player"):
@@ -54,14 +56,14 @@ func activate() -> void:
 	# Persist the last checkpoint so a recreated session can resume.
 	SaveManager.store_checkpoint(GameManager.current_level_id, {"respawn": respawn})
 	if NetworkManager.is_active():
-		NetworkManager.rpc_all("activate_checkpoint", [_get_node_path().hash(), respawn])
+		NetworkManager.rpc_all("activate_checkpoint", [get_node_path().hash(), respawn])
 	activated.emit()
 
 ## Remote activation (client mirrors host).
 func activate_checkpoint(payload: Array) -> void:
 	var node_hash: int = int(payload[0])
 	var respawn: Vector3 = payload[1]
-	if node_hash != _get_node_path().hash():
+	if node_hash != get_node_path().hash():
 		return
 	if active:
 		return

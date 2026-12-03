@@ -43,7 +43,9 @@ func _build_mesh() -> void:
 	add_child(_mesh)
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(4.0, 1.0, 4.0)
-	add_collision_shape(shape)
+	var cs1 := CollisionShape3D.new()
+	cs1.shape = shape
+	add_child(cs1)
 
 func capture_start() -> void:
 	_pivot = global_position
