@@ -238,56 +238,15 @@ jobs:
       # packaged inside the APK (resources.pck / project.godot / libgodot.so)
       # regardless of whether the build succeeded.
       - name: Inspect APK and push report
+        if: always()
         run: |
           set +e
           REPORT=/tmp/apk_inspect.txt
           : > "$REPORT"
           APK="builds/chain_brothers_3d.apk"
           if [ -f "$APK" ]; then
-            echo "=== APK entry list ===" >> "$REPORT"
-            python3 - "$APK" >> "$REPORT" 2>&1 <<'PY'
-import sys, zipfile
-path = sys.argv[1]
-z = zipfile.ZipFile(path)
-names = z.namelist()
-print(f"total entries: {len(names)}")
-for n in sorted(names):
-    info = z.getinfo(n)
-    print(f"  {n}  ({info.file_size} bytes)")
-PY
-            # Extract and list the .pck contents (project.godot, .tscn, .gd, etc.)
-            echo "" >> "$REPORT"
-            echo "=== .pck resource listing ===" >> "$REPORT"
-            python3 - "$APK" >> "$REPORT" 2>&1 <<'PY'
-import sys, zipfile
-path = sys.argv[1]
-z = zipfile.ZipFile(path)
-pck_names = [n for n in z.namelist() if n.endswith(".pck")]
-if not pck_names:
-    print("NO .pck found in APK -- game resources are NOT packaged!")
-    sys.exit(0)
-for p in pck_names:
-    print(f"\n--- pck: {p} ---")
-    data = z.read(p)
-    # Godot .pck v1 header: 4-byte magic 'PKG1', 4-byte big-endian file count,
-    # then per-file: 4-byte name len, name bytes, 4-byte big-endian offset,
-    # 4-byte big-endian size.
-    try:
-        if data[:4] != b'PKG1':
-            print(f"  (pck magic not PKG1: {data[:4]!r}) -- cannot parse")
-            continue
-        count = int.from_bytes(data[4:8], 'big')
-        print(f"  pck entries: {count}")
-        pos = 8
-        for i in range(count):
-            nl = int.from_bytes(data[pos:pos+4], 'big'); pos += 4
-            name = data[pos:pos+nl].decode('utf-8', 'replace'); pos += nl
-            off = int.from_bytes(data[pos:pos+4], 'big'); pos += 4
-            sz = int.from_bytes(data[pos:pos+4], 'big'); pos += 4
-            print(f"    {name}  ({sz} bytes)")
-    except Exception as e:
-        print(f"  (pck parse error: {e})")
-PY
+            echo "=== APK entry list + .pck resource listing ===" >> "$REPORT"
+            python3 scripts/inspect_apk.py "$APK" >> "$REPORT" 2>&1
           else
             echo "APK not found at $APK" >> "$REPORT"
           fi
