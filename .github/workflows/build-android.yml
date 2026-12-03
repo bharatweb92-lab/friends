@@ -50,21 +50,52 @@ jobs:
           java-version: "17"
 
       # ---------------------------------------------------------------
-      # 3. Android SDK: NDK 23.2.8568313 + build-tools 34.0.0 + platform 34
-      #    (versions required by Godot 4.3's export template, see
-      #     platform/android/java/app/config.gradle and detect.py).
-      #    android-actions/setup-android@v3 installs components via the
-      #    `packages` input (sdkmanager package specs) and accepts licenses.
+      # 3. Android SDK, installed manually for full control and determinism:
+      #    cmdline-tools + platform-tools + platforms;android-34 +
+      #    build-tools;34.0.0 + ndk;23.2.8568313 (the exact versions Godot 4.3
+      #    requires, see platform/android/java/app/config.gradle and detect.py).
+      #    Sets ANDROID_SDK_ROOT / ANDROID_HOME for later steps.
       # ---------------------------------------------------------------
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platform-tools
-            platforms;android-34
-            build-tools;34.0.0
-            ndk;23.2.8568313
-          accept-android-sdk-licenses: true
+        run: |
+          set -euo pipefail
+          SDK_ROOT="$HOME/android-sdk"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          export ANDROID_HOME="$SDK_ROOT"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+
+          CT_VERSION="11076708"
+          CT_URL="https://dl.google.com/android/repository/commandlinetools-linux-${CT_VERSION}_latest.zip"
+          echo "Downloading cmdline-tools ${CT_VERSION}..."
+          curl -fsSL -o /tmp/ct.zip "$CT_URL"
+          unzip -q /tmp/ct.zip -d /tmp/ct
+          rm -f /tmp/ct.zip
+          # Android expects cmdline-tools under a "latest" (or versioned) folder.
+          mv /tmp/ct/cmdline-tools "$SDK_ROOT/cmdline-tools/latest"
+          rm -rf /tmp/ct
+
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          echo "sdkmanager: $SDKMANAGER"
+
+          # Accept all SDK licenses (non-fatal exit codes tolerated).
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+
+          # Install the exact components Godot 4.3's Android export needs.
+          "$SDKMANAGER" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "ndk;23.2.8568313"
+
+          # Persist env for subsequent steps (helper script, aapt, Godot).
+          {
+            echo "ANDROID_SDK_ROOT=$SDK_ROOT"
+            echo "ANDROID_HOME=$SDK_ROOT"
+          } >> "$GITHUB_ENV"
+
+          echo "Android SDK ready at $SDK_ROOT"
+          ls "$SDK_ROOT"
+          echo "NDK check:"; ls "$SDK_ROOT/ndk"
 
       # ---------------------------------------------------------------
       # 4. Download the Godot 4.3 Linux editor binary
