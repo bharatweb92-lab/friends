@@ -171,16 +171,17 @@ jobs:
       - name: Push diagnostic log on failure
         if: failure()
         run: |
-          if [ -f import_error.log ]; then
+          if [ -f import_error.log ] || [ -f export_error.log ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git checkout -b diag
-            git add import_error.log
-            git commit -q -m "diag: godot import error log"
+            [ -f import_error.log ] && git add import_error.log
+            [ -f export_error.log ] && git add export_error.log
+            git commit -q -m "diag: godot build error log"
             git push -f origin diag
-            echo "Diagnostic log pushed to diag branch."
+            echo "Diagnostic log(s) pushed to diag branch."
           else
-            echo "No import_error.log found."
+            echo "No diagnostic log found."
           fi
 
       # ---------------------------------------------------------------
@@ -190,7 +191,15 @@ jobs:
       - name: Build debug APK
         run: |
           mkdir -p builds
-          godot --headless --path . --export-debug "Android" builds/chain_brothers_3d.apk
+          set +e
+          godot --headless --path . --export-debug "Android" builds/chain_brothers_3d.apk 2>&1 | tee /tmp/export.log
+          code=${PIPESTATUS[0]}
+          set -e
+          echo "godot export exit code: $code"
+          if [ "$code" -ne 0 ]; then
+            cp /tmp/export.log export_error.log
+          fi
+          exit "$code"
 
       # ---------------------------------------------------------------
       # 9. Verify the produced APK
