@@ -75,10 +75,10 @@ func _build_mesh() -> void:
 	_mesh.mesh = box
 	_mesh.position.y = 0.5
 	add_child(_mesh)
-	# Collision matches the box footprint.
-	var shape := CapsuleShape3D.new()
-	shape.radius = 2.4
-	shape.height = 1.0
+	# Collision matches the box footprint (was CapsuleShape3D, which didn't
+	# match the 5x1x5 visual mesh and caused wrong rider detection).
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(5.0, 1.0, 5.0)
 	var cs1 := CollisionShape3D.new()
 	cs1.shape = shape
 	add_child(cs1)

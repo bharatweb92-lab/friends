@@ -25,6 +25,7 @@ var _level_id: int
 var _mode: int
 var _players: Array = []               # [PlayerController, PlayerController]
 var _chain: ChainConstraint
+var _chain_visual: MeshInstance3D
 var _camera_rig: CameraRig
 var _local_index: int = 0
 var _remote_input: Dictionary = {}     # host: player_index -> last input
@@ -45,6 +46,7 @@ func setup(root: Node3D, blueprint: Dictionary, world: int, level_id: int, mode:
 		SettingsManager.get_float("chain_pull_strength", 1.0),
 		SettingsManager.get_float("chain_tension_softness", 0.5))
 	add_child(_chain)
+	_build_chain_visual()
 	GameManager.session["objectives_total"] = _count_objectives()
 	GameManager.session["objectives_done"] = 0
 	GameManager.session["resets"] = 0
@@ -92,6 +94,55 @@ func _find_camera_rig() -> CameraRig:
 			return node
 	return null
 
+## Build the visual chain: a thin cylinder that stretches between the
+## two brothers. Repositioned each physics tick to follow them.
+func _build_chain_visual() -> void:
+	_chain_visual = MeshInstance3D.new()
+	var cyl := CylinderMesh.new()
+	cyl.radius = 0.08
+	cyl.height = 1.0
+	cyl.top_radius = 0.08
+	cyl.bottom_radius = 0.08
+	_chain_visual.mesh = cyl
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.75, 0.7, 0.55)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_LAMBERT
+	mat.roughness = 0.4
+	mat.metallic = 0.3
+	_chain_visual.surface_override_material = mat
+	_root.add_child(_chain_visual)
+
+## Update the visual chain position/scale to stretch between both players.
+func _update_chain_visual() -> void:
+	if _chain_visual == null or _players.size() < 2:
+		return
+	var a: PlayerController = _players[0]
+	var b: PlayerController = _players[1]
+	if not is_instance_valid(a) or not is_instance_valid(b):
+		return
+	var pa := a.global_position + Vector3(0.0, 1.0, 0.0)
+	var pb := b.global_position + Vector3(0.0, 1.0, 0.0)
+	var mid := (pa + pb) * 0.5
+	_chain_visual.global_position = mid
+	var dir := pb - pa
+	var len := dir.length()
+	if len < 0.001:
+		_chain_visual.visible = false
+		return
+	_chain_visual.visible = true
+	# Scale the unit cylinder to the actual distance.
+	var up := Vector3.UP
+	var rotation := up.angle_to(dir)
+	var axis := up.cross(dir).normalized()
+	_chain_visual.rotation = _quat_from_axis_angle(axis, rotation)
+	_chain_visual.scale = Vector3(1.0, len, 1.0)
+
+## Build a quaternion from an axis and angle (radians).
+func _quat_from_axis_angle(axis: Vector3, angle: float) -> Quaternion:
+	if axis.length() < 0.001:
+		return Quaternion.IDENTITY
+	return Quaternion(axis.normalized(), angle)
+
 func _count_objectives() -> int:
 	var count := 0
 	for node in _root.get_nodes_in_group("obstacle"):
@@ -118,6 +169,7 @@ func _physics_process(delta: float) -> void:
 		# Authoritative chain physics.
 		var tension := _chain.solve(_players[0], _players[1], delta)
 		GameManager.session["chain_tension"] = tension
+		_update_chain_visual()
 		if SettingsManager.get_bool("vibration", true) and _chain.is_max_tension():
 			_pulse_vibration()
 		# Timer.
@@ -141,6 +193,7 @@ func _physics_process(delta: float) -> void:
 			_practice_drive_remote(delta)
 			var tension := _chain.solve(_players[0], _players[1], delta)
 			GameManager.session["chain_tension"] = tension
+			_update_chain_visual()
 			GameManager.session["timer"] = float(GameManager.session.get("timer", 0.0)) + delta
 			_handle_respawn(delta)
 		else:

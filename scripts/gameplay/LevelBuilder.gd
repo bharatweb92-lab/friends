@@ -40,6 +40,8 @@ func _build_environment(root: Node3D) -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = theme["sky_bottom"]
+	# Add a large sky dome with a textured sky for visual depth.
+	_build_sky_dome(root, theme)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_energy = 0.7
 	env.fog_enabled = true
@@ -74,14 +76,90 @@ func _build_platforms(root: Node3D) -> void:
 		box.size = size
 		mesh.mesh = box
 		mesh.position.y = size.y * 0.5
+		mesh.surface_override_material = _make_platform_material(theme)
 		body.add_child(mesh)
 		var shape := BoxShape3D.new()
 		shape.size = size
 		var cs1 := CollisionShape3D.new()
 		cs1.shape = shape
 		body.add_child(cs1)
-		body.set_transparency(BaseMaterial3D.TRANSPARENCY_ALPHA)
 		root.add_child(body)
+
+## Build a shaded, textured material for platform blocks. Uses the world
+## theme to pick the right texture (stone, grass, lava, ice, metal, wood).
+func _make_platform_material(theme: Dictionary) -> BaseMaterial3D:
+	var mat := StandardMaterial3D.new()
+	var tex_path := _platform_texture_path(theme)
+	if ResourceLoader.exists(tex_path):
+		mat.albedo_texture = load(tex_path)
+	var ground_color: Color = theme.get("ground", Color(0.5, 0.5, 0.5))
+	mat.albedo_color = ground_color
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_LAMBERT
+	mat.roughness = 0.85
+	return mat
+
+## Map world theme to the correct platform texture path.
+func _platform_texture_path(theme: Dictionary) -> String:
+	var world: int = int(theme.get("ambient", 0))
+	match world:
+		0:
+			return "res://assets/textures/grass.png"
+		1:
+			return "res://assets/textures/lava.png"
+		2:
+			return "res://assets/textures/ice.png"
+		3:
+			return "res://assets/textures/metal.png"
+		4:
+			return "res://assets/textures/stone.png"
+	return "res://assets/textures/stone.png"
+
+	return "res://assets/textures/stone.png"
+
+## Map world theme to the correct sky texture path.
+func _sky_texture_path(theme: Dictionary) -> String:
+	var world: int = int(theme.get("ambient", 0))
+	match world:
+		0:
+			return "res://assets/textures/sky_blue.png"
+		1:
+			return "res://assets/textures/sky_red.png"
+		2:
+			return "res://assets/textures/sky_blue.png"
+		3:
+			return "res://assets/textures/sky_purple.png"
+		4:
+			return "res://assets/textures/sky_stars.png"
+	return "res://assets/textures/sky_blue.png"
+	return "res://assets/textures/sky_blue.png"
+
+## Build a large sky dome (sphere) with a themed sky texture for visual
+## depth. Uses an unshaded material so the texture shows through cleanly.
+func _build_sky_dome(root: Node3D, theme: Dictionary) -> void:
+	var sky_path := _sky_texture_path(theme)
+	if not ResourceLoader.exists(sky_path):
+		return
+	var dome := MeshInstance3D.new()
+	var sphere := SphereMesh.new()
+	sphere.radius = 200.0
+	sphere.height = 200.0 * 2.0
+	sphere.width_segments = 16
+	sphere.height_segments = 12
+	dome.mesh = sphere
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load(sky_path)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.disable_receive_shadows = true
+	dome.surface_override_material = mat
+	root.add_child(dome)
+## Build a shaded, textured material for decorative pillars.
+func _make_decoration_material(theme: Dictionary) -> BaseMaterial3D:
+	var mat := StandardMaterial3D.new()
+	var accent: Color = theme.get("accent", Color(0.7, 0.7, 0.7))
+	mat.albedo_color = accent
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_LAMBERT
+	mat.roughness = 0.7
+	return mat
 
 ## ---- Obstacles ----
 
@@ -210,5 +288,5 @@ func _build_decorations(root: Node3D) -> void:
 		cone.height = 3.0
 		deco.mesh = cone
 		deco.position = Vector3(cos(angle) * radius, 1.5, sin(angle) * radius)
-		deco.set_transparency(BaseMaterial3D.TRANSPARENCY_ALPHA)
+		deco.surface_override_material = _make_decoration_material(theme)
 		root.add_child(deco)

@@ -16,7 +16,11 @@ func _ready() -> void:
 		var box := BoxMesh.new()
 		box.size = Vector3(6.0, 8.0, 6.0)
 		_mesh.mesh = box
-		_mesh.transparency = 0.6
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.4, 0.6, 1.0, 0.6)
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSSPARENCY_ALPHA
+		_mesh.surface_override_material = mat
 		add_child(_mesh)
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(6.0, 8.0, 6.0)

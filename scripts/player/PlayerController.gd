@@ -69,10 +69,15 @@ func _load_params() -> void:
 func _build_humanoid() -> void:
 	_mat_body = StandardMaterial3D.new()
 	_mat_body.albedo_color = body_color
-	_mat_body.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat_body.shading_mode = BaseMaterial3D.SHADING_MODE_LAMBERT
+	_mat_body.roughness = 0.6
+	# Subtle body texture for visual detail.
+	if ResourceLoader.exists("res://assets/textures/body_blue.png"):
+		_mat_body.albedo_texture = load("res://assets/textures/body_blue.png")
 	_mat_cloth = StandardMaterial3D.new()
 	_mat_cloth.albedo_color = cloth_color
-	_mat_cloth.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat_cloth.shading_mode = BaseMaterial3D.SHADING_MODE_LAMBERT
+	_mat_cloth.roughness = 0.8
 
 	# Torso.
 	_root_body = MeshInstance3D.new()

@@ -159,6 +159,10 @@ func _process(_delta: float) -> void:
 	# Show the touch layer only during active gameplay; hide it over menus.
 	var playing := GameManager.get_state() == GameManager.GameState.PLAYING
 	set_controls_visible(playing)
+	# Consume edge-triggered inputs so they only fire once per press.
+	# Without this, jump_pressed/pull_pressed/interact_pressed stay true
+	# after the first touch, causing continuous jumping/pulling.
+	consume_edge_inputs()
 
 ## Consume the camera delta and reset it (call from the camera each frame).
 func consume_camera_delta() -> float:

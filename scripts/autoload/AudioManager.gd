@@ -37,6 +37,25 @@ const SFX_PRESETS: Dictionary = {
 	"respawn": [Wave.TRIANGLE, 440.0, 0.2, 0.01, 0.25, 0.3, 0.12],
 }
 
+## Map SFX type names to pre-baked WAV asset paths. If the file exists it is
+## loaded directly (real audio asset); otherwise the procedural synth is used.
+const SFX_WAV_MAP: Dictionary = {
+	"footstep": "res://assets/audio/sfx_step.wav",
+	"jump": "res://assets/audio/sfx_jump.wav",
+	"land": "res://assets/audio/sfx_land.wav",
+	"button": "res://assets/audio/sfx_click.wav",
+	"checkpoint": "res://assets/audio/sfx_checkpoint.wav",
+	"coin": "res://assets/audio/sfx_coin.wav",
+	"puzzle": "res://assets/audio/sfx_switch.wav",
+	"victory": "res://assets/audio/sfx_win.wav",
+	"pull": "res://assets/audio/sfx_pull.wav",
+	"respawn": "res://assets/audio/sfx_death.wav",
+}
+
+## Pre-baked ambient/music asset paths (loaded if available, else synthesized).
+const AMBIENT_WAV: String = "res://assets/audio/ambient_loop.wav"
+const MUSIC_WAV: String = "res://assets/audio/music_loop.wav"
+
 ## World ambient configs: [root_freq, fifth_freq, wave, amp].
 const WORLD_AMBIENT: Dictionary = {
 	0: [110.0, 165.0, Wave.SINE, 0.10],   # Sky Islands
@@ -129,6 +148,11 @@ func set_world_ambient(world_index: int) -> void:
 	if not WORLD_AMBIENT.has(world_index):
 		_ambient_player.stop()
 		return
+	# Prefer the pre-baked ambient WAV asset.
+	if ResourceLoader.exists(AMBIENT_WAV):
+		_ambient_player.stream = load(AMBIENT_WAV) as AudioStreamWAV
+		_ambient_player.play()
+		return
 	var cfg: Array = WORLD_AMBIENT[world_index]
 	var stream := _make_ambient_stream(cfg[0], cfg[1], cfg[2], cfg[3])
 	_ambient_player.stream = stream
@@ -141,6 +165,11 @@ func stop_ambient() -> void:
 func play_music() -> void:
 	if _music_player.is_playing():
 		return
+	# Prefer the pre-baked music WAV asset.
+	if ResourceLoader.exists(MUSIC_WAV):
+		_music_player.stream = load(MUSIC_WAV) as AudioStreamWAV
+		_music_player.play()
+		return
 	var stream := _make_music_stream()
 	_music_player.stream = stream
 	_music_player.play()
@@ -151,8 +180,14 @@ func stop_music() -> void:
 
 ## ---- Synth builders (procedural PCM -> AudioStreamWAV) ----
 
-## Build a one-shot SFX stream from its preset.
+## Build a one-shot SFX stream. Prefers the pre-baked WAV asset; falls back
+## to procedural synthesis from the preset if the asset is missing.
 func _make_sfx_stream(name: String) -> AudioStreamWAV:
+	# Try the real WAV asset first.
+	if SFX_WAV_MAP.has(name):
+		var wav_path: String = SFX_WAV_MAP[name]
+		if ResourceLoader.exists(wav_path):
+			return load(wav_path) as AudioStreamWAV
 	var cfg: Array = SFX_PRESETS.get(name)
 	if cfg == null:
 		return null
