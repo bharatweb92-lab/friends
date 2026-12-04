@@ -1,0 +1,303 @@
+=== APK entry list + .pck resource listing ===
+total entries: 199
+  AndroidManifest.xml  (8228 bytes)
+  DebugProbesKt.bin  (1738 bytes)
+  META-INF/ANDROIDD.RSA  (1290 bytes)
+  META-INF/ANDROIDD.SF  (23059 bytes)
+  META-INF/MANIFEST.MF  (22932 bytes)
+  assets/.godot/exported/133200997/export-f47f7d670953862d9d781ab785fd547c-main_menu.scn  (826 bytes)
+  assets/.godot/global_script_class_cache.cfg  (2351 bytes)
+  assets/.godot/imported/ambient_loop.wav-6e09727841e378032ff46a424245750d.sample  (353162 bytes)
+  assets/.godot/imported/body_blue.png-b4383004544f2064caf98126d151c3eb.ctex  (3594 bytes)
+  assets/.godot/imported/glow.png-0164fa6a0a5fe1b0b6666d2c56dbf495.ctex  (44592 bytes)
+  assets/.godot/imported/grass.png-44de1b601ed5e0482c9aa195977ab90c.ctex  (13198 bytes)
+  assets/.godot/imported/ice.png-22eeafb8981b2ff9aca9808d98ad4fef.ctex  (13512 bytes)
+  assets/.godot/imported/icon.svg-7c8e6dfe2213e2029f33175ecfc9166b.ctex  (2242 bytes)
+  assets/.godot/imported/lava.png-1a84ffc8ddfe4f2427ce25899957c518.ctex  (28682 bytes)
+  assets/.godot/imported/metal.png-a72f9c7f956f4d02b133075ae81d5989.ctex  (11534 bytes)
+  assets/.godot/imported/music_loop.wav-274ec49d6b5e79fcaec3ecc4e72285ce.sample  (813566 bytes)
+  assets/.godot/imported/sfx_checkpoint.wav-3fa90bbf4aa2a5a39e3694b3611beb7e.sample  (18002 bytes)
+  assets/.godot/imported/sfx_click.wav-2e9524f77eff3a8dc05f84b10aa267b4.sample  (4774 bytes)
+  assets/.godot/imported/sfx_coin.wav-899f873eb864d0d70165f1b1e08556de.sample  (10946 bytes)
+  assets/.godot/imported/sfx_death.wav-fc4dc1dd8a192c5db88d204ee45bc39c.sample  (35642 bytes)
+  assets/.godot/imported/sfx_jump.wav-bb157d9eaf9b26a6bc1e958dc988c52b.sample  (13594 bytes)
+  assets/.godot/imported/sfx_land.wav-fbf83c6dce54cd69f9cd61d00a64a0c5.sample  (9182 bytes)
+  assets/.godot/imported/sfx_pull.wav-c6a57817f6c7f390ebd13a75b40c6a16.sample  (18002 bytes)
+  assets/.godot/imported/sfx_step.wav-efdd731478679e0c9a516b4f3d9957be.sample  (3890 bytes)
+  assets/.godot/imported/sfx_switch.wav-515b9d69860000cc8d8beb7faeff0f5e.sample  (7418 bytes)
+  assets/.godot/imported/sfx_win.wav-0546ea78029f412311fd58f9da054e4a.sample  (171470 bytes)
+  assets/.godot/imported/sky_blue.png-7cf2b8169546009e9b60aa1cef07cd37.ctex  (22884 bytes)
+  assets/.godot/imported/sky_dark.png-7b60c23963febc991f8939086e4f6308.ctex  (21430 bytes)
+  assets/.godot/imported/sky_purple.png-09ce35a7264a7373a4e3d7d56a632aec.ctex  (21326 bytes)
+  assets/.godot/imported/sky_red.png-b5f8e5de663b68ebb121d4ed4bd47615.ctex  (20628 bytes)
+  assets/.godot/imported/sky_stars.png-b4204f9287fd0814e717b56a3c9f6916.ctex  (21426 bytes)
+  assets/.godot/imported/stone.png-005a59f14bd4c49707ae6ded67307167.ctex  (14516 bytes)
+  assets/.godot/imported/wood.png-eeb3ea6fc91501562e05b28492ed90b0.ctex  (13344 bytes)
+  assets/.godot/uid_cache.bin  (1194 bytes)
+  assets/_cl_  (44 bytes)
+  assets/assets/audio/ambient_loop.wav.import  (159 bytes)
+  assets/assets/audio/music_loop.wav.import  (157 bytes)
+  assets/assets/audio/sfx_checkpoint.wav.import  (160 bytes)
+  assets/assets/audio/sfx_click.wav.import  (155 bytes)
+  assets/assets/audio/sfx_coin.wav.import  (155 bytes)
+  assets/assets/audio/sfx_death.wav.import  (155 bytes)
+  assets/assets/audio/sfx_jump.wav.import  (155 bytes)
+  assets/assets/audio/sfx_land.wav.import  (155 bytes)
+  assets/assets/audio/sfx_pull.wav.import  (154 bytes)
+  assets/assets/audio/sfx_step.wav.import  (155 bytes)
+  assets/assets/audio/sfx_switch.wav.import  (157 bytes)
+  assets/assets/audio/sfx_win.wav.import  (154 bytes)
+  assets/assets/icons/icon.svg  (537 bytes)
+  assets/assets/icons/icon.svg.import  (192 bytes)
+  assets/assets/textures/body_blue.png.import  (198 bytes)
+  assets/assets/textures/glow.png.import  (193 bytes)
+  assets/assets/textures/grass.png.import  (194 bytes)
+  assets/assets/textures/ice.png.import  (192 bytes)
+  assets/assets/textures/lava.png.import  (192 bytes)
+  assets/assets/textures/metal.png.import  (193 bytes)
+  assets/assets/textures/sky_blue.png.import  (197 bytes)
+  assets/assets/textures/sky_dark.png.import  (197 bytes)
+  assets/assets/textures/sky_purple.png.import  (199 bytes)
+  assets/assets/textures/sky_red.png.import  (196 bytes)
+  assets/assets/textures/sky_stars.png.import  (198 bytes)
+  assets/assets/textures/stone.png.import  (194 bytes)
+  assets/assets/textures/wood.png.import  (193 bytes)
+  assets/project.binary  (6962 bytes)
+  assets/resources/character_data/characters.json  (1294 bytes)
+  assets/resources/game_settings/defaults.json  (656 bytes)
+  assets/scenes/menus/main_menu.tscn.remap  (102 bytes)
+  assets/scripts/autoload/AudioManager.gd.remap  (56 bytes)
+  assets/scripts/autoload/AudioManager.gdc  (7587 bytes)
+  assets/scripts/autoload/GameManager.gd.remap  (55 bytes)
+  assets/scripts/autoload/GameManager.gdc  (4677 bytes)
+  assets/scripts/autoload/InputManager.gd.remap  (56 bytes)
+  assets/scripts/autoload/InputManager.gdc  (5004 bytes)
+  assets/scripts/autoload/LevelManager.gd.remap  (56 bytes)
+  assets/scripts/autoload/LevelManager.gdc  (10949 bytes)
+  assets/scripts/autoload/NetworkManager.gd.remap  (58 bytes)
+  assets/scripts/autoload/NetworkManager.gdc  (6998 bytes)
+  assets/scripts/autoload/PerformanceManager.gd.remap  (62 bytes)
+  assets/scripts/autoload/PerformanceManager.gdc  (2969 bytes)
+  assets/scripts/autoload/SaveManager.gd.remap  (55 bytes)
+  assets/scripts/autoload/SaveManager.gdc  (2593 bytes)
+  assets/scripts/autoload/SettingsManager.gd.remap  (59 bytes)
+  assets/scripts/autoload/SettingsManager.gdc  (4140 bytes)
+  assets/scripts/autoload/UIManager.gd.remap  (53 bytes)
+  assets/scripts/autoload/UIManager.gdc  (21770 bytes)
+  assets/scripts/gameplay/BalancePlatform.gd.remap  (59 bytes)
+  assets/scripts/gameplay/BalancePlatform.gdc  (1908 bytes)
+  assets/scripts/gameplay/Checkpoint.gd.remap  (54 bytes)
+  assets/scripts/gameplay/Checkpoint.gdc  (1905 bytes)
+  assets/scripts/gameplay/Coin.gd.remap  (48 bytes)
+  assets/scripts/gameplay/Coin.gdc  (1614 bytes)
+  assets/scripts/gameplay/Conveyor.gd.remap  (52 bytes)
+  assets/scripts/gameplay/Conveyor.gdc  (935 bytes)
+  assets/scripts/gameplay/Elevator.gd.remap  (52 bytes)
+  assets/scripts/gameplay/Elevator.gdc  (974 bytes)
+  assets/scripts/gameplay/Finish.gd.remap  (50 bytes)
+  assets/scripts/gameplay/Finish.gdc  (1984 bytes)
+  assets/scripts/gameplay/GameplayController.gd.remap  (62 bytes)
+  assets/scripts/gameplay/GameplayController.gdc  (9557 bytes)
+  assets/scripts/gameplay/GravityZone.gd.remap  (55 bytes)
+  assets/scripts/gameplay/GravityZone.gdc  (1014 bytes)
+  assets/scripts/gameplay/JumpPad.gd.remap  (51 bytes)
+  assets/scripts/gameplay/JumpPad.gdc  (1172 bytes)
+  assets/scripts/gameplay/LevelBuilder.gd.remap  (56 bytes)
+  assets/scripts/gameplay/LevelBuilder.gdc  (7809 bytes)
+  assets/scripts/gameplay/MovingPlatform.gd.remap  (58 bytes)
+  assets/scripts/gameplay/MovingPlatform.gdc  (2138 bytes)
+  assets/scripts/gameplay/RotatingPlatform.gd.remap  (60 bytes)
+  assets/scripts/gameplay/RotatingPlatform.gdc  (1324 bytes)
+  assets/scripts/gameplay/SwitchSystem.gd.remap  (56 bytes)
+  assets/scripts/gameplay/SwitchSystem.gdc  (3391 bytes)
+  assets/scripts/gameplay/VanishingTile.gd.remap  (57 bytes)
+  assets/scripts/gameplay/VanishingTile.gdc  (2104 bytes)
+  assets/scripts/menus/MainMenu.gd.remap  (49 bytes)
+  assets/scripts/menus/MainMenu.gdc  (749 bytes)
+  assets/scripts/physics/ChainConstraint.gd.remap  (58 bytes)
+  assets/scripts/physics/ChainConstraint.gdc  (2593 bytes)
+  assets/scripts/player/CameraRig.gd.remap  (51 bytes)
+  assets/scripts/player/CameraRig.gdc  (1948 bytes)
+  assets/scripts/player/PlayerController.gd.remap  (58 bytes)
+  assets/scripts/player/PlayerController.gdc  (9933 bytes)
+  classes.dex  (5642620 bytes)
+  classes2.dex  (340044 bytes)
+  classes3.dex  (40828 bytes)
+  classes4.dex  (828 bytes)
+  kotlin/annotation/annotation.kotlin_builtins  (928 bytes)
+  kotlin/collections/collections.kotlin_builtins  (3685 bytes)
+  kotlin/coroutines/coroutines.kotlin_builtins  (200 bytes)
+  kotlin/internal/internal.kotlin_builtins  (646 bytes)
+  kotlin/kotlin.kotlin_builtins  (18640 bytes)
+  kotlin/ranges/ranges.kotlin_builtins  (3399 bytes)
+  kotlin/reflect/reflect.kotlin_builtins  (2426 bytes)
+  lib/arm64-v8a/libc++_shared.so  (6933952 bytes)
+  lib/arm64-v8a/libgodot_android.so  (65494072 bytes)
+  lib/armeabi-v7a/libc++_shared.so  (4359916 bytes)
+  lib/armeabi-v7a/libgodot_android.so  (71512764 bytes)
+  res/anim-v21/fragment_fast_out_extra_slow_in.xml  (364 bytes)
+  res/animator/fragment_close_enter.xml  (1128 bytes)
+  res/animator/fragment_close_exit.xml  (1128 bytes)
+  res/animator/fragment_fade_enter.xml  (452 bytes)
+  res/animator/fragment_fade_exit.xml  (452 bytes)
+  res/animator/fragment_open_enter.xml  (1128 bytes)
+  res/animator/fragment_open_exit.xml  (1128 bytes)
+  res/drawable-hdpi-v4/notification_bg_low_normal.9.png  (212 bytes)
+  res/drawable-hdpi-v4/notification_bg_low_pressed.9.png  (225 bytes)
+  res/drawable-hdpi-v4/notification_bg_normal.9.png  (212 bytes)
+  res/drawable-hdpi-v4/notification_bg_normal_pressed.9.png  (225 bytes)
+  res/drawable-hdpi-v4/notify_panel_notification_icon_bg.png  (107 bytes)
+  res/drawable-mdpi-v4/notification_bg_low_normal.9.png  (215 bytes)
+  res/drawable-mdpi-v4/notification_bg_low_pressed.9.png  (223 bytes)
+  res/drawable-mdpi-v4/notification_bg_normal.9.png  (215 bytes)
+  res/drawable-mdpi-v4/notification_bg_normal_pressed.9.png  (223 bytes)
+  res/drawable-mdpi-v4/notify_panel_notification_icon_bg.png  (98 bytes)
+  res/drawable-v21/notification_action_background.xml  (1180 bytes)
+  res/drawable-v23/compat_splash_screen.xml  (1216 bytes)
+  res/drawable-v23/compat_splash_screen_no_icon_background.xml  (1076 bytes)
+  res/drawable-xhdpi-v4/notification_bg_low_normal.9.png  (221 bytes)
+  res/drawable-xhdpi-v4/notification_bg_low_pressed.9.png  (252 bytes)
+  res/drawable-xhdpi-v4/notification_bg_normal.9.png  (221 bytes)
+  res/drawable-xhdpi-v4/notification_bg_normal_pressed.9.png  (247 bytes)
+  res/drawable-xhdpi-v4/notify_panel_notification_icon_bg.png  (138 bytes)
+  res/drawable/compat_splash_screen.xml  (264 bytes)
+  res/drawable/compat_splash_screen_no_icon_background.xml  (264 bytes)
+  res/drawable/icon_background.xml  (372 bytes)
+  res/drawable/notification_bg.xml  (532 bytes)
+  res/drawable/notification_bg_low.xml  (532 bytes)
+  res/drawable/notification_icon_background.xml  (372 bytes)
+  res/drawable/notification_tile_bg.xml  (304 bytes)
+  res/layout-v21/notification_action.xml  (1052 bytes)
+  res/layout-v21/notification_action_tombstone.xml  (1228 bytes)
+  res/layout-v21/notification_template_custom_big.xml  (2456 bytes)
+  res/layout-v21/notification_template_icon_group.xml  (988 bytes)
+  res/layout/custom_dialog.xml  (612 bytes)
+  res/layout/downloading_expansion.xml  (4276 bytes)
+  res/layout/godot_app_layout.xml  (356 bytes)
+  res/layout/notification_template_part_chronometer.xml  (440 bytes)
+  res/layout/notification_template_part_time.xml  (440 bytes)
+  res/layout/splash_screen_view.xml  (616 bytes)
+  res/layout/status_bar_ongoing_event_progress_bar.xml  (2612 bytes)
+  res/mipmap-anydpi-v26/icon.xml  (448 bytes)
+  res/mipmap-hdpi-v4/icon.png  (3381 bytes)
+  res/mipmap-hdpi-v4/icon_background.png  (375 bytes)
+  res/mipmap-hdpi-v4/icon_foreground.png  (9982 bytes)
+  res/mipmap-mdpi-v4/icon.png  (2146 bytes)
+  res/mipmap-mdpi-v4/icon_background.png  (240 bytes)
+  res/mipmap-mdpi-v4/icon_foreground.png  (5453 bytes)
+  res/mipmap-xhdpi-v4/icon.png  (4791 bytes)
+  res/mipmap-xhdpi-v4/icon_background.png  (517 bytes)
+  res/mipmap-xhdpi-v4/icon_foreground.png  (15785 bytes)
+  res/mipmap-xxhdpi-v4/icon.png  (8313 bytes)
+  res/mipmap-xxhdpi-v4/icon_background.png  (905 bytes)
+  res/mipmap-xxhdpi-v4/icon_foreground.png  (30119 bytes)
+  res/mipmap-xxxhdpi-v4/icon.png  (13029 bytes)
+  res/mipmap-xxxhdpi-v4/icon_background.png  (1360 bytes)
+  res/mipmap-xxxhdpi-v4/icon_foreground.png  (46302 bytes)
+  res/mipmap/icon.png  (13029 bytes)
+  res/mipmap/icon_background.png  (240 bytes)
+  res/mipmap/icon_foreground.png  (46302 bytes)
+  res/xml/godot_provider_paths.xml  (668 bytes)
+  resources.arsc  (57232 bytes)
+
+NO .pck found in APK -- game resources are NOT packaged!
+
+=== import_error.log ===
+(none)
+
+=== export_error.log ===
+(none)
+
+=== import.log tail ===
+Godot Engine v4.3.stable.official.77dcf97d8 - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Cannot find member "SHADING_MODE_LAMBERT" in base "BaseMaterial3D".
+          at: GDScript::reload (res://scripts/gameplay/LevelBuilder.gd:97)
+SCRIPT ERROR: Parse Error: Cannot find member "SHADING_MODE_LAMBERT" in base "BaseMaterial3D".
+          at: GDScript::reload (res://scripts/gameplay/LevelBuilder.gd:160)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/autoload/LevelManager.gd:-1)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/autoload/UIManager.gd:-1)
+SCRIPT ERROR: Compile Error: 
+          at: GDScript::reload (res://scripts/autoload/GameManager.gd:-1)
+ERROR: Failed to load script "res://scripts/autoload/GameManager.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Parse Error: Cannot find member "SHADING_MODE_LAMBERT" in base "BaseMaterial3D".
+          at: GDScript::reload (res://scripts/gameplay/GameplayController.gd:109)
+SCRIPT ERROR: Parse Error: Value of type "Quaternion" cannot be assigned to a variable of type "Vector3".
+          at: GDScript::reload (res://scripts/gameplay/GameplayController.gd:137)
+ERROR: Failed to load script "res://scripts/gameplay/GameplayController.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Parse Error: Cannot find member "TRANSSPARENCY_ALPHA" in base "BaseMaterial3D".
+          at: GDScript::reload (res://scripts/gameplay/GravityZone.gd:22)
+ERROR: Failed to load script "res://scripts/gameplay/GravityZone.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+SCRIPT ERROR: Parse Error: Cannot find member "SHADING_MODE_LAMBERT" in base "BaseMaterial3D".
+          at: GDScript::reload (res://scripts/player/PlayerController.gd:72)
+SCRIPT ERROR: Parse Error: Cannot find member "SHADING_MODE_LAMBERT" in base "BaseMaterial3D".
+          at: GDScript::reload (res://scripts/player/PlayerController.gd:79)
+ERROR: Failed to load script "res://scripts/player/PlayerController.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:2936)
+
+=== export.log tail ===
+ADDING: res/drawable-mdpi-v4/notification_bg_low_pressed.9.png
+ADDING: res/drawable-mdpi-v4/notification_bg_normal.9.png
+ADDING: res/drawable-mdpi-v4/notification_bg_normal_pressed.9.png
+ADDING: res/drawable-mdpi-v4/notify_panel_notification_icon_bg.png
+ADDING: res/drawable-v21/notification_action_background.xml
+ADDING: res/drawable-v23/compat_splash_screen.xml
+ADDING: res/drawable-v23/compat_splash_screen_no_icon_background.xml
+ADDING: res/drawable-xhdpi-v4/notification_bg_low_normal.9.png
+ADDING: res/drawable-xhdpi-v4/notification_bg_low_pressed.9.png
+ADDING: res/drawable-xhdpi-v4/notification_bg_normal.9.png
+ADDING: res/drawable-xhdpi-v4/notification_bg_normal_pressed.9.png
+ADDING: res/drawable-xhdpi-v4/notify_panel_notification_icon_bg.png
+ADDING: res/drawable/compat_splash_screen.xml
+ADDING: res/drawable/compat_splash_screen_no_icon_background.xml
+ADDING: res/drawable/icon_background.xml
+ADDING: res/drawable/notification_bg.xml
+ADDING: res/drawable/notification_bg_low.xml
+ADDING: res/drawable/notification_icon_background.xml
+ADDING: res/drawable/notification_tile_bg.xml
+ADDING: res/layout-v21/notification_action.xml
+ADDING: res/layout-v21/notification_action_tombstone.xml
+ADDING: res/layout-v21/notification_template_custom_big.xml
+ADDING: res/layout-v21/notification_template_icon_group.xml
+ADDING: res/layout/custom_dialog.xml
+ADDING: res/layout/downloading_expansion.xml
+ADDING: res/layout/godot_app_layout.xml
+ADDING: res/layout/notification_template_part_chronometer.xml
+ADDING: res/layout/notification_template_part_time.xml
+ADDING: res/layout/splash_screen_view.xml
+ADDING: res/layout/status_bar_ongoing_event_progress_bar.xml
+ADDING: res/mipmap-anydpi-v26/icon.xml
+ADDING: res/mipmap-hdpi-v4/icon.png
+ADDING: res/mipmap-hdpi-v4/icon_background.png
+ADDING: res/mipmap-hdpi-v4/icon_foreground.png
+ADDING: res/mipmap-mdpi-v4/icon.png
+ADDING: res/mipmap-mdpi-v4/icon_background.png
+ADDING: res/mipmap-mdpi-v4/icon_foreground.png
+ADDING: res/mipmap-xhdpi-v4/icon.png
+ADDING: res/mipmap-xhdpi-v4/icon_background.png
+ADDING: res/mipmap-xhdpi-v4/icon_foreground.png
+ADDING: res/mipmap-xxhdpi-v4/icon.png
+ADDING: res/mipmap-xxhdpi-v4/icon_background.png
+ADDING: res/mipmap-xxhdpi-v4/icon_foreground.png
+ADDING: res/mipmap-xxxhdpi-v4/icon.png
+ADDING: res/mipmap-xxxhdpi-v4/icon_background.png
+ADDING: res/mipmap-xxxhdpi-v4/icon_foreground.png
+ADDING: res/mipmap/icon.png
+ADDING: res/mipmap/icon_background.png
+ADDING: res/mipmap/icon_foreground.png
+ADDING: res/xml/godot_provider_paths.xml
+ADDING: resources.arsc
+	export: step 1: Adding files...
+	export: step 103: Aligning APK...
+	export: step 104: Signing debug APK...
+Signing binary using: 
+/home/runner/android-sdk/build-tools/34.0.0/apksigner sign --verbose --ks <REDACTED> --ks-pass pass:<REDACTED> --ks-key-alias <REDACTED> builds/chain_brothers_3d.apk
+Signed
+
+	export: step 105: Verifying APK...
+export: end
